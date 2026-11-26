@@ -186,8 +186,8 @@ Tomando como base a operação real de almoço (**618 clientes/dia × 482 g × R
 
 ### 1. Clonar e instalar dependências
 ```bash
-git clone https://github.com/allanreis01/bovinus-vision-ai.git
-cd bovinus-vision-ai
+git clone https://github.com/MayaraFranciele/bovinus-smart360.git
+cd bovinus-smart360
 npm install
 ```
 

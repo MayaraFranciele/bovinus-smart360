@@ -33,20 +33,21 @@ import {
   fmtMin,
   fmtNum,
   CLASSIFICACAO_META,
+  matchBusca,
 } from '../utils/format.js';
 
 function ChartTooltip({ active, payload, label, suffix = '' }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-900/95 px-3 py-2 text-xs shadow-xl">
-      {label && <p className="mb-1 font-semibold text-amber-300">{label}</p>}
+    <div className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3 py-2 text-xs shadow-sm">
+      {label && <p className="mb-1 font-semibold text-amber-700">{label}</p>}
       {payload.map((entry, idx) => (
         <div key={idx} className="flex items-center justify-between gap-4 py-0.5">
-          <span className="flex items-center gap-1.5 text-slate-300">
+          <span className="flex items-center gap-1.5 text-[#4a4843]">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color || entry.payload?.cor }} />
             {entry.name}:
           </span>
-          <span className="font-bold text-white tabular-nums">
+          <span className="font-bold text-[#1c1b18] tabular-nums">
             {typeof entry.value === 'number' ? fmtNum(entry.value, 1) : entry.value}
             {entry.unit || suffix}
           </span>
@@ -56,7 +57,7 @@ function ChartTooltip({ active, payload, label, suffix = '' }) {
   );
 }
 
-export function Dashboard({ refreshKey, onNavegar }) {
+export function Dashboard({ refreshKey, onNavegar, busca = '' }) {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -87,7 +88,7 @@ export function Dashboard({ refreshKey, onNavegar }) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-32 animate-pulse rounded-xl border border-slate-800 bg-[#1E293B]" />
+          <div key={i} className="h-32 animate-pulse rounded-xl border border-[#eceae4] bg-white" />
         ))}
       </div>
     );
@@ -95,13 +96,17 @@ export function Dashboard({ refreshKey, onNavegar }) {
 
   if (erro && !dados) {
     return (
-      <div className="rounded-xl border border-red-500/40 bg-red-950/40 p-6 text-sm text-red-200">
+      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
         Erro ao carregar o Dashboard: {erro}
       </div>
     );
   }
 
   const { kpis, mixCategorias, margemPorHorario, rankingSobras, classificacao, insights, roi, ultimosPratos } = dados;
+  const pratosFiltrados = ultimosPratos.filter((p) => {
+    const meta = CLASSIFICACAO_META[p.classificacao] || CLASSIFICACAO_META.equilibrada;
+    return matchBusca(busca, p.comanda, `#${p.comanda}`, p.hora, meta.nome, p.classificacao);
+  });
 
   return (
     <div className="space-y-6">
@@ -115,7 +120,7 @@ export function Dashboard({ refreshKey, onNavegar }) {
           destaque="wine"
           badge={{
             text: `${kpis.pratosRegistrados} pratos · ${fmtGramas(kpis.pesoMedio)} méd.`,
-            className: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+            className: 'border-amber-200 bg-amber-50 text-amber-700',
           }}
         />
         <KpiCard
@@ -126,8 +131,8 @@ export function Dashboard({ refreshKey, onNavegar }) {
           destaque="emerald"
           onClick={() => onNavegar('balanca')}
           badge={{
-            text: 'Ver Balança IA',
-            className: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+            text: 'Abrir balança',
+            className: 'border-emerald-200 bg-emerald-50 text-emerald-700',
           }}
         />
         <KpiCard
@@ -141,8 +146,8 @@ export function Dashboard({ refreshKey, onNavegar }) {
             text: kpis.filaChurrasqueiraMin > 4 ? 'Gargalo > 4 min' : 'Fluxo normal',
             className:
               kpis.filaChurrasqueiraMin > 4
-                ? 'border-red-500/40 bg-red-500/15 text-red-300'
-                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700',
           }}
         />
         <KpiCard
@@ -156,8 +161,8 @@ export function Dashboard({ refreshKey, onNavegar }) {
             text: `${kpis.mesasCriticas} mesas > 5 min`,
             className:
               kpis.mesasCriticas > 0
-                ? 'border-red-500/40 bg-red-500/15 text-red-300'
-                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+                ? 'border-red-200 bg-red-50 text-red-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700',
           }}
         />
         <KpiCard
@@ -168,8 +173,8 @@ export function Dashboard({ refreshKey, onNavegar }) {
           destaque="default"
           onClick={() => onNavegar('desperdicio')}
           badge={{
-            text: `Nota comanda ${fmtNum(kpis.notaMedia, 1)}/5`,
-            className: 'border-slate-600 bg-slate-800 text-slate-200',
+            text: `Avaliações ${fmtNum(kpis.notaMedia, 1)}/5`,
+            className: 'border-[#dedbd3] bg-[#f3f2ee] text-[#2d2b27]',
           }}
         />
       </section>
@@ -177,16 +182,16 @@ export function Dashboard({ refreshKey, onNavegar }) {
       {/* Gráficos principais */}
       <section className="grid gap-6 lg:grid-cols-12">
         {/* Mix de Categorias */}
-        <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-5">
+        <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-white">Mix Real Servido no Prato</h2>
-              <p className="text-xs text-slate-400">Participação média por peso detectado na balança</p>
+              <h2 className="text-base font-bold text-[#1c1b18]">Mix Real Servido no Prato</h2>
+              <p className="text-xs text-[#787671]">Participação média por peso detectado na balança</p>
             </div>
             <button
               type="button"
               onClick={() => onNavegar('balanca')}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#991B1B] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#c83e31] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#a8342a] transition-colors"
             >
               <Camera className="h-3.5 w-3.5" />
               Escanear
@@ -204,7 +209,7 @@ export function Dashboard({ refreshKey, onNavegar }) {
                     innerRadius={48}
                     outerRadius={80}
                     paddingAngle={2}
-                    stroke="#0F172A"
+                    stroke="#ffffff"
                     strokeWidth={2}
                   >
                     {mixCategorias.map((item) => (
@@ -221,11 +226,11 @@ export function Dashboard({ refreshKey, onNavegar }) {
                 <div key={cat.categoria} className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cat.cor }} />
-                    <span className="truncate text-slate-200 font-medium">{cat.nome}</span>
+                    <span className="truncate text-[#2d2b27] font-medium">{cat.nome}</span>
                   </div>
                   <div className="shrink-0 text-right tabular-nums">
-                    <span className="font-bold text-white">{fmtPct(cat.pct)}</span>
-                    <span className="ml-1.5 text-slate-400">({Math.round(cat.gramasPorPrato)}g)</span>
+                    <span className="font-bold text-[#1c1b18]">{fmtPct(cat.pct)}</span>
+                    <span className="ml-1.5 text-[#787671]">({Math.round(cat.gramasPorPrato)}g)</span>
                   </div>
                 </div>
               ))}
@@ -234,19 +239,19 @@ export function Dashboard({ refreshKey, onNavegar }) {
         </div>
 
         {/* Margem por Horário */}
-        <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-7">
+        <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-white">Margem Real × Proteína Nobre por Horário</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold text-[#1c1b18]">Margem Real × Proteína Nobre por Horário</h2>
+              <p className="text-xs text-[#787671]">
                 Curva do almoço (11h00–15h30): maior % de churrasco reduz a margem líquida
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs">
-              <span className="flex items-center gap-1.5 text-slate-300">
+              <span className="flex items-center gap-1.5 text-[#4a4843]">
                 <span className="h-2.5 w-2.5 rounded-sm bg-red-600" /> % Churrasco
               </span>
-              <span className="flex items-center gap-1.5 text-amber-300">
+              <span className="flex items-center gap-1.5 text-amber-700">
                 <span className="h-0.5 w-4 bg-amber-400" /> Margem (%)
               </span>
             </div>
@@ -255,9 +260,9 @@ export function Dashboard({ refreshKey, onNavegar }) {
           <div className="h-56 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={margemPorHorario} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                <XAxis dataKey="hora" stroke="#94A3B8" fontSize={11} />
-                <YAxis stroke="#94A3B8" fontSize={11} domain={[0, 100]} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#eceae4" vertical={false} />
+                <XAxis dataKey="hora" stroke="#9c9a94" fontSize={11} />
+                <YAxis stroke="#9c9a94" fontSize={11} domain={[0, 100]} unit="%" />
                 <Tooltip content={<ChartTooltip />} />
                 <Bar dataKey="churrascoPct" name="% Proteína Nobre" fill="#DC2626" radius={[4, 4, 0, 0]} barSize={22} unit="%" />
                 <Line
@@ -278,27 +283,27 @@ export function Dashboard({ refreshKey, onNavegar }) {
       {/* Segunda linha de análise: Ranking de Sobras + Classificação + ROI/Insights */}
       <section className="grid gap-6 lg:grid-cols-12">
         {/* Ranking de Sobras */}
-        <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-6">
+        <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-white">Ranking de Sobras (Desperdício no Prato)</h2>
-              <p className="text-xs text-slate-400">Top itens mais descartados ao final da refeição</p>
+              <h2 className="text-base font-bold text-[#1c1b18]">Ranking de Sobras (Desperdício no Prato)</h2>
+              <p className="text-xs text-[#787671]">Top itens mais descartados ao final da refeição</p>
             </div>
             <button
               type="button"
               onClick={() => onNavegar('desperdicio')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-700"
             >
-              Abrir Módulo 4 <ArrowRight className="h-3.5 w-3.5" />
+              Ver detalhes <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={rankingSobras} layout="vertical" margin={{ top: 0, right: 20, left: 10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
-                <XAxis type="number" stroke="#94A3B8" fontSize={11} unit="g" />
-                <YAxis dataKey="item" type="category" stroke="#CBD5E1" fontSize={11} width={125} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#eceae4" horizontal={false} />
+                <XAxis type="number" stroke="#9c9a94" fontSize={11} unit="g" />
+                <YAxis dataKey="item" type="category" stroke="#787671" fontSize={11} width={125} />
                 <Tooltip content={<ChartTooltip />} />
                 <Bar dataKey="gramas" name="Desperdício" radius={[0, 4, 4, 0]} barSize={16} unit=" g">
                   {rankingSobras.map((item, i) => (
@@ -313,20 +318,20 @@ export function Dashboard({ refreshKey, onNavegar }) {
         {/* Insights Acionáveis & Classificação dos Pratos */}
         <div className="space-y-5 lg:col-span-6">
           {/* Classificação de Margem */}
-          <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg">
-            <h2 className="text-base font-bold text-white">Classificação dos Pratos Servidos</h2>
-            <p className="text-xs text-slate-400">Distribuição dos {kpis.pratosRegistrados} pratos analisados hoje</p>
+          <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <h2 className="text-base font-bold text-[#1c1b18]">Classificação dos Pratos Servidos</h2>
+            <p className="text-xs text-[#787671]">Distribuição dos {kpis.pratosRegistrados} pratos analisados hoje</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {classificacao.map((c) => {
                 const meta = CLASSIFICACAO_META[c.id] || CLASSIFICACAO_META.equilibrada;
                 return (
-                  <div key={c.id} className="rounded-lg border border-slate-700/80 bg-slate-900/50 p-3">
+                  <div key={c.id} className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] p-3">
                     <div className="flex items-center gap-2">
                       <span className={`h-2.5 w-2.5 rounded-full ${meta.dotClass}`} />
-                      <span className="text-xs font-semibold text-slate-200">{c.nome}</span>
+                      <span className="text-xs font-semibold text-[#2d2b27]">{c.nome}</span>
                     </div>
-                    <p className="mt-2 text-xl font-extrabold text-white tabular-nums">{fmtPct(c.pct)}</p>
-                    <p className="text-[11px] text-slate-400">{c.qtd} pratos</p>
+                    <p className="mt-2 text-xl font-extrabold text-[#1c1b18] tabular-nums">{fmtPct(c.pct)}</p>
+                    <p className="text-[11px] text-[#787671]">{c.qtd} pratos</p>
                   </div>
                 );
               })}
@@ -334,15 +339,15 @@ export function Dashboard({ refreshKey, onNavegar }) {
           </div>
 
           {/* Insights Operacionais */}
-          <div className="rounded-xl border border-amber-600/30 bg-[#1E293B] p-5 shadow-lg">
+          <div className="rounded-xl border border-amber-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 text-amber-400" />
-              <h2 className="text-base font-bold text-white">Inteligência Operacional para o Gerente</h2>
+              <Lightbulb className="h-4 w-4 text-amber-700" />
+              <h2 className="text-base font-bold text-[#1c1b18]">Inteligência Operacional para o Gerente</h2>
             </div>
             <ul className="mt-3 space-y-2.5">
               {insights.map((ins, i) => (
-                <li key={i} className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-3 text-xs leading-relaxed text-slate-200">
-                  <span className="mr-2 inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-300">
+                <li key={i} className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] p-3 text-xs leading-relaxed text-[#2d2b27]">
+                  <span className="mr-2 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700">
                     {ins.modulo}
                   </span>
                   {ins.texto}
@@ -355,51 +360,51 @@ export function Dashboard({ refreshKey, onNavegar }) {
 
       {/* ROI Estimado + Últimos Pratos da Balança */}
       <section className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-emerald-700/40 bg-gradient-to-br from-[#1E293B] to-emerald-950/20 p-5 shadow-lg lg:col-span-5">
+        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-white to-emerald-50 p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-amber-400" />
-                <h2 className="text-base font-bold text-white">Impacto Financeiro Estimado (ROI)</h2>
+                <Award className="h-5 w-5 text-amber-700" />
+                <h2 className="text-base font-bold text-[#1c1b18]">Impacto Financeiro Estimado (ROI)</h2>
               </div>
-              <p className="mt-0.5 text-xs text-slate-400">Projeção mensal (26 dias úteis) na Unidade Augusta</p>
+              <p className="mt-0.5 text-xs text-[#787671]">Projeção mensal (26 dias úteis) na Unidade Augusta</p>
             </div>
-            <span className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-sm font-extrabold text-emerald-300 ring-1 ring-emerald-500/30 tabular-nums">
+            <span className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-extrabold text-emerald-700 ring-1 ring-emerald-200 tabular-nums">
               +{fmtBRL(roi.totalMensal)}/mês
             </span>
           </div>
 
           <div className="mt-4 space-y-2.5">
             {roi.itens.map((item, idx) => (
-              <div key={idx} className="flex items-center justify-between gap-3 rounded-lg border border-slate-700/60 bg-slate-900/50 px-3.5 py-2.5">
+              <div key={idx} className="flex items-center justify-between gap-3 rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3.5 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-white">{item.frente}</p>
-                  <p className="text-[11px] text-slate-400">{item.premissa}</p>
+                  <p className="text-xs font-semibold text-[#1c1b18]">{item.frente}</p>
+                  <p className="text-[11px] text-[#787671]">{item.premissa}</p>
                 </div>
-                <span className="shrink-0 text-sm font-bold text-emerald-300 tabular-nums">+{fmtBRL(item.mensal)}</span>
+                <span className="shrink-0 text-sm font-bold text-emerald-700 tabular-nums">+{fmtBRL(item.mensal)}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-7">
+        <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-7">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-white">Últimas Pesagens Registradas</h2>
-              <p className="text-xs text-slate-400">Comandas recentes salvas no SQLite</p>
+              <h2 className="text-base font-bold text-[#1c1b18]">Últimas Pesagens Registradas</h2>
+              <p className="text-xs text-[#787671]">Comandas processadas no turno atual</p>
             </div>
             <button
               type="button"
               onClick={() => onNavegar('balanca')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-700"
             >
-              Ir para Balança IA <ArrowRight className="h-3.5 w-3.5" />
+              Ver todas <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-700 text-[11px] uppercase text-slate-400">
+              <thead className="border-b border-[#eceae4] text-[11px] uppercase text-[#787671]">
                 <tr>
                   <th className="py-2 pr-3">Hora</th>
                   <th className="py-2 pr-3">Comanda</th>
@@ -410,25 +415,33 @@ export function Dashboard({ refreshKey, onNavegar }) {
                   <th className="py-2">Classificação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
-                {ultimosPratos.map((p) => {
-                  const meta = CLASSIFICACAO_META[p.classificacao] || CLASSIFICACAO_META.equilibrada;
-                  return (
-                    <tr key={p.id} className="hover:bg-slate-800/40">
-                      <td className="py-2.5 pr-3 text-slate-400 tabular-nums">{p.hora}</td>
-                      <td className="py-2.5 pr-3 font-bold text-white tabular-nums">#{p.comanda}</td>
-                      <td className="py-2.5 pr-3 text-slate-200 tabular-nums">{fmtGramas(p.pesoG)}</td>
-                      <td className="py-2.5 pr-3 font-semibold text-white tabular-nums">{fmtBRL(p.valorCobrado)}</td>
-                      <td className="py-2.5 pr-3 text-slate-300 tabular-nums">{fmtBRL(p.cmv)}</td>
-                      <td className="py-2.5 pr-3 font-bold text-amber-300 tabular-nums">{fmtPct(p.margemPct)}</td>
-                      <td className="py-2.5">
-                        <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}>
-                          {meta.nome}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
+              <tbody className="divide-y divide-[#eceae4]">
+                {pratosFiltrados.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-6 text-center text-xs text-[#787671]">
+                      Nenhuma comanda encontrada para &ldquo;{busca}&rdquo;.
+                    </td>
+                  </tr>
+                ) : (
+                  pratosFiltrados.map((p) => {
+                    const meta = CLASSIFICACAO_META[p.classificacao] || CLASSIFICACAO_META.equilibrada;
+                    return (
+                      <tr key={p.id} className="hover:bg-[#ebe9e3]">
+                        <td className="py-2.5 pr-3 text-[#787671] tabular-nums">{p.hora}</td>
+                        <td className="py-2.5 pr-3 font-bold text-[#1c1b18] tabular-nums">#{p.comanda}</td>
+                        <td className="py-2.5 pr-3 text-[#2d2b27] tabular-nums">{fmtGramas(p.pesoG)}</td>
+                        <td className="py-2.5 pr-3 font-semibold text-[#1c1b18] tabular-nums">{fmtBRL(p.valorCobrado)}</td>
+                        <td className="py-2.5 pr-3 text-[#4a4843] tabular-nums">{fmtBRL(p.cmv)}</td>
+                        <td className="py-2.5 pr-3 font-bold text-amber-700 tabular-nums">{fmtPct(p.margemPct)}</td>
+                        <td className="py-2.5">
+                          <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}>
+                            {meta.nome}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

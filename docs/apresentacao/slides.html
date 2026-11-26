@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bovinu'S Smart 360 | Apresentação (5 Slides) | Unidade Augusta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --dark: #171717;
+        --dark-card: #222222;
+        --dark-border: #303030;
+        --light: #f8f7f4;
+        --white: #ffffff;
+        --border: #e6e3db;
+        --ink: #1c1b18;
+        --muted: #787671;
+        --red: #c83e31;
+        --coral: #f38b76;
+        --red-soft: #fdf2f0;
+        --green: #18794e;
+        --green-soft: #e9f6ef;
+        --amber: #d97706;
+        --amber-soft: #fef6e4;
+        --font-serif: 'Fraunces', Georgia, serif;
+        --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        background: #0d0d0d;
+        font-family: var(--font-sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .deck {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+        padding: 32px;
+      }
+
+      .slide {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        padding: 64px 84px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+        flex-shrink: 0;
+      }
+
+      .slide-dark { background: var(--dark); color: #ffffff; }
+      .slide-light { background: var(--light); color: var(--ink); }
+
+      .slide::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, var(--red) 0%, var(--coral) 55%, transparent 100%);
+      }
+
+      .slide-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 20px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .pill-dark { background: rgba(200, 62, 49, 0.22); border: 1.5px solid rgba(243, 139, 118, 0.45); color: var(--coral); }
+      .pill-light { background: var(--red-soft); border: 1.5px solid #f4c6bf; color: var(--red); }
+      .pill-green { background: var(--green-soft); border: 1.5px solid #a7dfc0; color: var(--green); }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+      .brand-mini { display: flex; align-items: baseline; gap: 12px; }
+      .brand-mini .logo { font-family: var(--font-serif); font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+      .brand-mini .sub { font-size: 13px; font-weight: 700; letter-spacing: 0.24em; color: var(--muted); }
+      .slide-dark .brand-mini .sub { color: #8e8d8a; }
+
+      .title {
+        font-family: var(--font-serif);
+        font-size: 58px;
+        font-weight: 800;
+        line-height: 1.07;
+        letter-spacing: -0.025em;
+        margin-top: 14px;
+      }
+      .subtitle {
+        font-size: 21px;
+        color: var(--muted);
+        margin-top: 8px;
+        line-height: 1.35;
+      }
+      .slide-dark .subtitle { color: #a8a59e; }
+
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+      .grid-2-wide { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 38px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+      .card-dark {
+        background: var(--dark-card);
+        border: 1.5px solid var(--dark-border);
+        border-radius: 20px;
+        padding: 22px 24px;
+      }
+      .card-light {
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        border-radius: 20px;
+        padding: 24px 26px;
+        box-shadow: 0 4px 18px rgba(28, 27, 24, 0.04);
+      }
+
+      .shot-frame {
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1.5px solid var(--border);
+        background: #ffffff;
+        box-shadow: 0 18px 44px rgba(28, 27, 24, 0.10);
+      }
+      .shot-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top left;
+        display: block;
+      }
+
+      .list { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+      .list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        font-size: 18px;
+        line-height: 1.42;
+        color: #2d2b27;
+      }
+      .list-bullet {
+        flex-shrink: 0;
+        width: 28px; height: 28px;
+        border-radius: 8px;
+        background: var(--red-soft);
+        color: var(--red);
+        font-size: 14px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+      }
+
+      .tier-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .tier { border-radius: 14px; padding: 15px 16px; font-size: 16px; font-weight: 700; }
+      .tier.g { background: var(--green-soft); border: 1.5px solid #a7dfc0; color: var(--green); }
+      .tier.a { background: var(--amber-soft); border: 1.5px solid #f5d89e; color: #b45309; }
+      .tier.r { background: var(--red-soft); border: 1.5px solid #f4c6bf; color: var(--red); }
+      .tier small { display: block; font-weight: 500; opacity: 0.9; margin-top: 4px; font-size: 14px; }
+
+      /* Cost table */
+      .cost-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 13px 16px;
+        border-radius: 12px;
+        background: var(--light);
+        border: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+      .cost-row .cname { font-size: 16px; font-weight: 700; color: var(--ink); }
+      .cost-row .cdesc { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+      .cost-row .cval { font-size: 18px; font-weight: 800; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      /* ROI Card */
+      .roi-box {
+        background: linear-gradient(155deg, #ffffff 0%, #e9f6ef 100%);
+        border: 2px solid #9ddab8;
+        border-radius: 24px;
+        padding: 32px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .roi-total {
+        font-family: var(--font-serif);
+        font-size: 74px;
+        font-weight: 800;
+        color: var(--green);
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+        margin: 10px 0 22px;
+        font-variant-numeric: tabular-nums;
+      }
+      .roi-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: #ffffff;
+        border: 1.5px solid #d5eee0;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+      }
+      .roi-item .name { font-size: 19px; font-weight: 700; color: var(--ink); }
+      .roi-item .note { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+      .roi-item .val { font-size: 24px; font-weight: 800; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      /* Map comparison (Slide 5) */
+      .map-panel {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 14px;
+        border: 2px solid #353535;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .map-panel.after { border-color: #34a86e; }
+      .map-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 6px;
+      }
+      .map-badge {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 5px 12px;
+        border-radius: 999px;
+      }
+      .map-badge.before { background: var(--red-soft); color: var(--red); }
+      .map-badge.after { background: var(--green-soft); color: var(--green); }
+      .map-wrap {
+        position: relative;
+        width: 100%;
+        height: 455px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .map-wrap img {
+        height: 100%;
+        width: auto;
+        display: block;
+      }
+      .map-wrap svg {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        height: 100%;
+        width: auto;
+        pointer-events: none;
+      }
+
+      .slide-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .slide-dark .slide-foot { border-color: #2b2b2b; color: #8a8780; }
+
+      @page { size: 1920px 1080px; margin: 0; }
+      @media print {
+        body { background: none; }
+        .deck { padding: 0; gap: 0; }
+        .slide { box-shadow: none; page-break-after: always; break-after: page; }
+        .slide:last-child { page-break-after: auto; break-after: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck">
+      <!-- ==================== SLIDE 1: A SOLUÇÃO NA BALANÇA ==================== -->
+      <section class="slide slide-light">
+        <div>
+          <div class="slide-top">
+            <div class="pill pill-light"><span class="dot"></span> SLIDE 01 · VISÃO COMPUTACIONAL NA BALANÇA</div>
+            <div class="brand-mini">
+              <span class="logo">Bovinu&rsquo;S<span style="color:var(--red);">.</span></span>
+              <span class="sub">SMART 360</span>
+            </div>
+          </div>
+          <h1 class="title">Visão computacional na balança, sem mudar a rotina do cliente.</h1>
+          <p class="subtitle">O cliente continua se servindo no self-service por quilo normalmente, enquanto o gestor passa a enxergar a margem real de cada prato.</p>
+        </div>
+
+        <div class="grid-2-wide" style="align-items: stretch; flex: 1; margin: 26px 0;">
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">
+            <div class="card-light">
+              <p style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--red); text-transform:uppercase; margin-bottom:14px;">Como funciona na prática</p>
+              <ul class="list">
+                <li>
+                  <span class="list-bullet">1</span>
+                  <span><strong>Zero atrito na pesagem:</strong> uma câmera acima da balança fotografa o prato automaticamente junto com o peso em gramas e a comanda física de código de barras.</span>
+                </li>
+                <li>
+                  <span class="list-bullet">2</span>
+                  <span><strong>Leitura que nunca para:</strong> utiliza inteligência visual do Google Gemini na nuvem e, se a internet oscilar, muda sozinha para leitura visual local instalada na própria casa.</span>
+                </li>
+                <li>
+                  <span class="list-bullet">3</span>
+                  <span><strong>Margem real por prato:</strong> identifica 8 grupos de alimentos (Churrasco, Quentes, Arroz, Feijão, Saladas, Fritas, Massas e Sobremesas), estima o custo dos ingredientes (CMV) e calcula o lucro na hora.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Semáforo Automático de Margem</p>
+              <div class="tier-row">
+                <div class="tier g">Alta Margem<small>Margem acima de 75%</small></div>
+                <div class="tier a">Equilibrada<small>Margem entre 62% e 74%</small></div>
+                <div class="tier r">Alerta Proteína<small>Churrasco ≥ 55% ou margem &lt; 62%</small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-frame" style="height: 650px;">
+            <img src="../screenshots/02-balanca-ia.png" alt="Balança Inteligente com detecção visual e margem real" style="object-position: 82% 8%; transform: scale(1.06);" />
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Bovinu&rsquo;S Smart 360 · Unidade Augusta · Grupo O Cubo e Os Mágicos</span>
+          <span>1 / 5</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: VISÃO GERAL DA SOLUÇÃO ==================== -->
+      <section class="slide slide-light">
+        <div>
+          <div class="slide-top">
+            <div class="pill pill-light"><span class="dot"></span> SLIDE 02 · VISÃO GERAL DA PLATAFORMA</div>
+            <div class="brand-mini">
+              <span class="logo">Bovinu&rsquo;S<span style="color:var(--red);">.</span></span>
+              <span class="sub">SMART 360</span>
+            </div>
+          </div>
+          <h1 class="title">Toda a operação do almoço conectada em um só lugar.</h1>
+          <p class="subtitle">Além da balança inteligente, a plataforma acompanha filas, limpeza das 90 mesas, desperdício e reputação pública em tempo real.</p>
+        </div>
+
+        <div class="grid-3" style="flex: 1; margin: 24px 0; align-items: stretch;">
+          <div class="card-light" style="display:flex; flex-direction:column; gap:14px; padding:22px;">
+            <div class="shot-frame" style="height: 270px; box-shadow:none;">
+              <img src="../screenshots/03-monitor-filas.png" alt="Monitor de Filas" style="object-position: 60% 18%;" />
+            </div>
+            <div>
+              <span style="font-size:13px; font-weight:800; color:var(--red); letter-spacing:0.12em;">MÓDULO 2 · FILAS E GARGALOS</span>
+              <h3 style="font-size:23px; font-weight:800; margin-top:4px;">Previsão de Pico e Reforço</h3>
+              <ul class="list" style="margin-top:10px; gap:10px;">
+                <li style="font-size:16px;"><span class="list-bullet" style="width:22px;height:22px;font-size:12px;">•</span><span>Calcula o tempo de espera em cada estação do buffet (Saladas, Quentes, Churrasqueira, Balança e 1ª bebida).</span></li>
+                <li style="font-size:16px;"><span class="list-bullet" style="width:22px;height:22px;font-size:12px;">•</span><span>Mostra na hora o ganho ao reforçar a equipe no pico das 12h30 (ex.: +1 cortador derruba a fila da churrasqueira para segundos).</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card-light" style="display:flex; flex-direction:column; gap:14px; padding:22px;">
+            <div class="shot-frame" style="height: 270px; box-shadow:none;">
+              <img src="../screenshots/04-radar-salao.png" alt="Radar de Salão" style="object-position: 60% 48%;" />
+            </div>
+            <div>
+              <span style="font-size:13px; font-weight:800; color:var(--red); letter-spacing:0.12em;">MÓDULO 3 · RADAR DE SALÃO</span>
+              <h3 style="font-size:23px; font-weight:800; margin-top:4px;">90 Mesas e Alerta de Limpeza</h3>
+              <ul class="list" style="margin-top:10px; gap:10px;">
+                <li style="font-size:16px;"><span class="list-bullet" style="width:22px;height:22px;font-size:12px;">•</span><span>Planta ao vivo dos 3 salões (Principal 30, Superior 40 e Pista 20) com alerta vermelho quando a mesa passa de 5 minutos suja.</span></li>
+                <li style="font-size:16px;"><span class="list-bullet" style="width:22px;height:22px;font-size:12px;">•</span><span><strong>Busca rápida no topo:</strong> o garçom digita só parte da comanda ou mesa (ex.: <code>157</code>, <code>S12</code> ou <code>Arroz</code>) e encontra na hora.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card-light" style="display:flex; flex-direction:column; gap:14px; padding:22px;">
+            <div class="shot-frame" style="height: 270px; box-shadow:none;">
+              <img src="../screenshots/05-desperdicio.png" alt="Desperdício e Qualidade" style="object-position: 60% 22%;" />
+            </div>
+            <div>
+              <span style="font-size:13px; font-weight:800; color:var(--red); letter-spacing:0.12em;">MÓDULO 4 · DESPERDÍCIO E QUALIDADE</span>
+              <h3 style="font-size:23px; font-weight:800; margin-top:4px;">Sobras, Cubas e Avaliações</h3>
+              <ul class="list" style="margin-top:10px; gap:10px;">
+                <li style="font-size:16px;"><span class="list-bullet" style="width:22px;height:22px;font-size:12px;">•</span><span>Mede quais alimentos mais voltam nos pratos e alerta quando uma cuba fica parada ou fora da temperatura segura (norma sanitária RDC 216).</span></li>
+                <li style="font-size:16px;"><span class="list-bullet" style="width:22px;height:22px;font-size:12px;">•</span><span>Reúne avaliações públicas do Google Maps e TripAdvisor somente para leitura, sem exigir escrita na comanda plástica.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Bovinu&rsquo;S Smart 360 · Escopo 100% focado na jornada do almoço (sem mudar o modelo self-service)</span>
+          <span>2 / 5</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: ARQUITETURA E CUSTOS DE PRODUÇÃO ==================== -->
+      <section class="slide slide-light">
+        <div>
+          <div class="slide-top">
+            <div class="pill pill-light"><span class="dot"></span> SLIDE 03 · ARQUITETURA E CUSTOS EM PRODUÇÃO</div>
+            <div class="brand-mini">
+              <span class="logo">Bovinu&rsquo;S<span style="color:var(--red);">.</span></span>
+              <span class="sub">SMART 360</span>
+            </div>
+          </div>
+          <h1 class="title">Arquitetura enxuta e baixo custo para rodar na loja.</h1>
+          <p class="subtitle">Estrutura modular construída para começar rápido na balança e expandir para as câmeras já instaladas na Unidade Augusta.</p>
+        </div>
+
+        <div class="grid-2-wide" style="flex: 1; margin: 24px 0; align-items: stretch;">
+          <!-- Left: Clean Visual Architecture Diagram -->
+          <div class="card-light" style="display:flex; flex-direction:column; justify-content:center; padding:26px;">
+            <p style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--red); text-transform:uppercase; margin-bottom:14px;">Diagrama da Arquitetura (Visão Completa)</p>
+            <svg viewBox="0 0 820 560" style="width:100%; height:auto;">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9c9a94" />
+                </marker>
+                <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#c83e31" />
+                </marker>
+              </defs>
+
+              <!-- Layer 1: Operação -->
+              <rect x="10" y="10" width="800" height="106" rx="16" fill="#f8f7f4" stroke="#e6e3db" stroke-width="1.5" />
+              <text x="28" y="34" font-size="12" font-weight="800" fill="#787671" letter-spacing="1.5">1. ENTRADAS DA OPERAÇÃO NA UNIDADE AUGUSTA</text>
+              <rect x="28" y="48" width="178" height="54" rx="10" fill="#ffffff" stroke="#dedbd3" />
+              <text x="117" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c1b18">Balança + Comanda</text>
+              <text x="117" y="90" text-anchor="middle" font-size="11.5" fill="#787671">Câmera fixa + peso</text>
+
+              <rect x="220" y="48" width="178" height="54" rx="10" fill="#ffffff" stroke="#dedbd3" />
+              <text x="309" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c1b18">Buffet e Equipe</text>
+              <text x="309" y="90" text-anchor="middle" font-size="11.5" fill="#787671">Fluxo e cortadores</text>
+
+              <rect x="412" y="48" width="178" height="54" rx="10" fill="#ffffff" stroke="#dedbd3" />
+              <text x="501" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c1b18">3 Salões (90 Mesas)</text>
+              <text x="501" y="90" text-anchor="middle" font-size="11.5" fill="#787671">Giro e limpeza</text>
+
+              <rect x="604" y="48" width="188" height="54" rx="10" fill="#ffffff" stroke="#dedbd3" />
+              <text x="698" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1c1b18">Copa e Avaliações</text>
+              <text x="698" y="90" text-anchor="middle" font-size="11.5" fill="#787671">Sobras, cubas e Google</text>
+
+              <!-- Arrows down -->
+              <line x1="117" y1="116" x2="117" y2="152" stroke="#c83e31" stroke-width="2" marker-end="url(#arrRed)" />
+              <line x1="309" y1="116" x2="309" y2="152" stroke="#9c9a94" stroke-width="2" marker-end="url(#arr)" />
+              <line x1="501" y1="116" x2="501" y2="152" stroke="#9c9a94" stroke-width="2" marker-end="url(#arr)" />
+              <line x1="698" y1="116" x2="698" y2="152" stroke="#9c9a94" stroke-width="2" marker-end="url(#arr)" />
+
+              <!-- Layer 2: Backend / Inteligência -->
+              <rect x="10" y="158" width="800" height="162" rx="16" fill="#171717" />
+              <text x="28" y="184" font-size="12" font-weight="800" fill="#f38b76" letter-spacing="1.5">2. SERVIDOR CENTRAL (API NODE.JS + EXPRESS)</text>
+
+              <rect x="28" y="200" width="236" height="102" rx="12" fill="#262626" stroke="#c83e31" stroke-width="1.5" />
+              <text x="146" y="224" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Visão Híbrida + Margem</text>
+              <text x="146" y="246" text-anchor="middle" font-size="12" fill="#f38b76">Gemini Vision (nuvem)</text>
+              <text x="146" y="264" text-anchor="middle" font-size="12" fill="#a3a3a3">ou leitura local sem internet</text>
+              <text x="146" y="286" text-anchor="middle" font-size="12" fill="#e5e5e5">Calcula CMV e margem real</text>
+
+              <rect x="280" y="200" width="166" height="102" rx="12" fill="#262626" stroke="#3a3a3a" />
+              <text x="363" y="232" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Motor de Filas</text>
+              <text x="363" y="254" text-anchor="middle" font-size="12" fill="#a3a3a3">Previsão de espera</text>
+              <text x="363" y="274" text-anchor="middle" font-size="12" fill="#a3a3a3">e alertas de reforço</text>
+
+              <rect x="462" y="200" width="160" height="102" rx="12" fill="#262626" stroke="#3a3a3a" />
+              <text x="542" y="232" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Controle de Salão</text>
+              <text x="542" y="254" text-anchor="middle" font-size="12" fill="#a3a3a3">Cronômetro 5 min</text>
+              <text x="542" y="274" text-anchor="middle" font-size="12" fill="#a3a3a3">nas 90 mesas</text>
+
+              <rect x="638" y="200" width="154" height="102" rx="12" fill="#262626" stroke="#3a3a3a" />
+              <text x="715" y="232" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Qualidade</text>
+              <text x="715" y="254" text-anchor="middle" font-size="12" fill="#a3a3a3">Ranking de sobras</text>
+              <text x="715" y="274" text-anchor="middle" font-size="12" fill="#a3a3a3">e cubas RDC 216</text>
+
+              <!-- Arrow to DB -->
+              <line x1="410" y1="320" x2="410" y2="356" stroke="#9c9a94" stroke-width="2" marker-end="url(#arr)" />
+
+              <!-- Layer 3: Banco -->
+              <rect x="75" y="362" width="670" height="68" rx="14" fill="#fdf2f0" stroke="#f4c6bf" stroke-width="1.5" />
+              <text x="410" y="390" text-anchor="middle" font-size="14.5" font-weight="800" fill="#c83e31">3. BANCO DE DADOS DA UNIDADE (SQLite no MVP / PostgreSQL em produção)</text>
+              <text x="410" y="413" text-anchor="middle" font-size="12.5" fill="#787671">Histórico de pratos, giro de mesas, sobras, cubas e avaliações públicas</text>
+
+              <!-- Arrow to Frontend -->
+              <line x1="410" y1="430" x2="410" y2="466" stroke="#18794e" stroke-width="2" marker-end="url(#arr)" />
+
+              <!-- Layer 4: Painel -->
+              <rect x="60" y="472" width="700" height="76" rx="14" fill="#e9f6ef" stroke="#9ddab8" stroke-width="1.5" />
+              <text x="410" y="502" text-anchor="middle" font-size="16" font-weight="800" fill="#18794e">4. PAINEL WEB SMART 360 (Computador da Gerência + Tablet no Salão)</text>
+              <text x="410" y="526" text-anchor="middle" font-size="13" fill="#14532d">Dashboard Executivo, 4 módulos integrados, alertas em tempo real e busca instantânea</text>
+            </svg>
+          </div>
+
+          <!-- Right: Realistic Production Costs -->
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:20px;">
+            <div class="card-light">
+              <p style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--red); text-transform:uppercase; margin-bottom:14px;">Investimento Inicial (Estrutura Física na Loja)</p>
+              <div class="cost-row">
+                <div>
+                  <div class="cname">Kit Câmera na Balança</div>
+                  <div class="cdesc">Câmera dedicada superior, suporte fixo e luz LED neutra</div>
+                </div>
+                <div class="cval">R$ 600 a R$ 1.200</div>
+              </div>
+              <div class="cost-row">
+                <div>
+                  <div class="cname">Tablet para o Salão Superior</div>
+                  <div class="cdesc">Painel de alertas de limpeza para o líder de salão</div>
+                </div>
+                <div class="cval">R$ 900 a R$ 1.500</div>
+              </div>
+              <div class="cost-row" style="margin-bottom:0; background:#ffffff; border-style:dashed;">
+                <div>
+                  <div class="cname">Opcional (Fase 2: Filas nas câmeras já existentes)</div>
+                  <div class="cdesc">Computador local com placa de vídeo para processar o CFTV sem enviar vídeo para a nuvem (LGPD)</div>
+                </div>
+                <div class="cval">R$ 4.000 a R$ 6.000</div>
+              </div>
+            </div>
+
+            <div class="card-light" style="border-color:#9ddab8; background:linear-gradient(155deg,#ffffff 0%,#e9f6ef 100%);">
+              <p style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--green); text-transform:uppercase; margin-bottom:14px;">Custo Mensal Recorrente (Operação Augusta: ~16 mil pratos/mês)</p>
+              <div class="cost-row" style="background:#ffffff; border-color:#d5eee0;">
+                <div>
+                  <div class="cname">Inteligência Visual na Nuvem (Gemini Vision)</div>
+                  <div class="cdesc">Cerca de 618 fotos por dia útil (menos de R$ 0,01 por prato)</div>
+                </div>
+                <div class="cval" style="color:var(--green);">R$ 60 a R$ 120 / mês</div>
+              </div>
+              <div class="cost-row" style="background:#ffffff; border-color:#d5eee0;">
+                <div>
+                  <div class="cname">Servidor em Nuvem + Banco de Dados</div>
+                  <div class="cdesc">Hospedagem gerenciada com backup diário automático</div>
+                </div>
+                <div class="cval" style="color:var(--green);">R$ 150 a R$ 300 / mês</div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid #bde5cd; margin-top:6px;">
+                <span style="font-size:18px; font-weight:800; color:#14532d;">Total mensal estimado em produção</span>
+                <span style="font-size:26px; font-weight:800; color:var(--green);">R$ 210 a R$ 420 / mês</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Bovinu&rsquo;S Smart 360 · Valores de referência de mercado para 1 unidade (sem custo de licença de terceiros)</span>
+          <span>3 / 5</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4: FOCO TOTAL NO ROI ==================== -->
+      <section class="slide slide-light">
+        <div>
+          <div class="slide-top">
+            <div class="pill pill-green"><span class="dot"></span> SLIDE 04 · RETORNO FINANCEIRO ESTIMADO (ROI)</div>
+            <div class="brand-mini">
+              <span class="logo">Bovinu&rsquo;S<span style="color:var(--red);">.</span></span>
+              <span class="sub">SMART 360</span>
+            </div>
+          </div>
+          <h1 class="title">Retorno projetado de ~R$ 34,8 mil por mês na Unidade Augusta.</h1>
+          <p class="subtitle">Cálculo direto sobre os números reais do almoço: 618 clientes por dia, 482 gramas médios a R$ 119,90 o quilo (R$ 35.715,33/dia em 26 dias úteis).</p>
+        </div>
+
+        <div class="grid-2-wide" style="height: 675px; margin: 20px 0; align-items: stretch;">
+          <!-- Left: ROI Breakdown -->
+          <div class="roi-box" style="padding: 26px 32px;">
+            <div>
+              <div style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--green); text-transform:uppercase;">
+                Ganho Operacional Mensal Estimado
+              </div>
+              <div class="roi-total" style="font-size:66px; margin:8px 0 18px;">~ R$ 34.789,77<span style="font-size:30px; font-weight:700;"> / mês</span></div>
+
+              <div class="roi-item" style="padding:14px 18px; margin-bottom:10px;">
+                <div>
+                  <div class="name">Mix do Prato (+1,5 p.p. na margem)</div>
+                  <div class="note">Ajuste do ritmo de passagem de cortes nobres nos horários de alerta após 13h30</div>
+                </div>
+                <div class="val">+ R$ 13.928,98</div>
+              </div>
+
+              <div class="roi-item" style="padding:14px 18px; margin-bottom:10px;">
+                <div>
+                  <div class="name">Filas e Giro de Mesa (+2% de clientes no pico)</div>
+                  <div class="note">Reforço antecipado na churrasqueira e limpeza no Salão Superior em até 5 min</div>
+                </div>
+                <div class="val">+ R$ 18.573,27</div>
+              </div>
+
+              <div class="roi-item" style="padding:14px 18px; margin-bottom:0;">
+                <div>
+                  <div class="name">Redução de Desperdício (30% menos sobras)</div>
+                  <div class="note">Ajuste no tamanho das cubas e troca de itens com alta rejeição no prato</div>
+                </div>
+                <div class="val">+ R$ 2.287,52</div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px; padding:14px 18px; border-radius:14px; background:#171717; color:#ffffff; display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:15px; color:#d4d1ca;">Custo mensal estimado (~R$ 210 a R$ 420) vs. ganho mensal</span>
+              <strong style="font-size:18px; color:#6ee7b7;">Retorno já na 1ª semana</strong>
+            </div>
+          </div>
+
+          <!-- Right: Real Executive Dashboard Screenshot -->
+          <div style="display:flex; flex-direction:column; gap:14px; height: 675px;">
+            <div class="shot-frame" style="height: 555px;">
+              <img src="../screenshots/01-dashboard.png" alt="Dashboard Executivo Smart 360" style="object-position: 50% 4%;" />
+            </div>
+            <div class="card-light" style="padding:16px 22px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--red); text-transform:uppercase; letter-spacing:0.1em;">Decisão em tempo real</div>
+                <div style="font-size:17px; color:#2d2b27; margin-top:4px;">O gerente acompanha faturamento, margem por horário, filas e desperdício na mesma tela.</div>
+              </div>
+              <div style="text-align:right; white-space:nowrap;">
+                <div style="font-size:28px; font-weight:800; color:var(--green);">+R$ 417 mil</div>
+                <div style="font-size:13px; color:var(--muted); font-weight:600;">potencial anualizado (12 meses)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Bovinu&rsquo;S Smart 360 · Unidade Augusta</span>
+          <span>4 / 5</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: DIFERENCIAL (ANTES × DEPOIS NO MAPA) + PRÓXIMOS PASSOS ==================== -->
+      <section class="slide slide-dark">
+        <div>
+          <div class="slide-top">
+            <div class="pill pill-dark"><span class="dot"></span> SLIDE 05 · NOSSO DIFERENCIAL: AJUSTES FÍSICOS NO MAPA + PRÓXIMOS PASSOS</div>
+            <div class="brand-mini">
+              <span class="logo">Bovinu&rsquo;S<span style="color:var(--red);">.</span></span>
+              <span class="sub">SMART 360</span>
+            </div>
+          </div>
+          <h1 class="title" style="font-size:52px;">Tecnologia aliada a ajustes simples no salão, sem obras pesadas.</h1>
+        </div>
+
+        <!-- Middle: BEFORE vs AFTER Map + Practical Gains -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr 0.82fr; gap:24px; margin: 18px 0; align-items: stretch;">
+          <!-- ANTES -->
+          <div class="map-panel">
+            <div class="map-head">
+              <span class="map-badge before">ANTES · FLUXO ATUAL</span>
+              <span style="font-size:14px; font-weight:700; color:#787671;">Gargalo concentrado no topo</span>
+            </div>
+            <div class="map-wrap">
+              <img src="mapa-planta.png" alt="Mapa atual da Unidade Augusta" />
+              <svg viewBox="0 0 573 564">
+                <!-- Bottleneck highlight circle -->
+                <circle cx="292" cy="112" r="46" fill="rgba(200, 62, 49, 0.22)" stroke="#c83e31" stroke-width="3.5" stroke-dasharray="6 4" />
+                <rect x="132" y="16" width="290" height="32" rx="8" fill="#c83e31" />
+                <text x="277" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Nó: Churrasqueira + Balança + Copa</text>
+                <line x1="277" y1="48" x2="288" y2="68" stroke="#c83e31" stroke-width="2.5" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- DEPOIS -->
+          <div class="map-panel after">
+            <div class="map-head">
+              <span class="map-badge after">DEPOIS · NOSSA PROPOSTA</span>
+              <span style="font-size:14px; font-weight:700; color:#18794e;">Fluxo contínuo em U + Saída dupla</span>
+            </div>
+            <div class="map-wrap">
+              <img src="mapa-planta.png" alt="Proposta de layout otimizado da Unidade Augusta" />
+              <svg viewBox="0 0 573 564">
+                <defs>
+                  <marker id="gArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#18794e" />
+                  </marker>
+                </defs>
+                <!-- Cross out old scale -->
+                <line x1="270" y1="106" x2="294" y2="132" stroke="#c83e31" stroke-width="3.5" />
+                <line x1="294" y1="106" x2="270" y2="132" stroke="#c83e31" stroke-width="3.5" />
+
+                <!-- Highlight mirrored islands (Saladas + Quentes) -->
+                <rect x="319" y="222" width="46" height="90" rx="8" fill="none" stroke="#18794e" stroke-width="3" stroke-dasharray="5 3" />
+                <rect x="340" y="118" width="46" height="96" rx="8" fill="none" stroke="#18794e" stroke-width="3" stroke-dasharray="5 3" />
+
+                <!-- New Balança position (~2.5-3m down-left beside Sobremesas) -->
+                <rect x="242" y="176" width="38" height="44" rx="8" fill="#18794e" stroke="#ffffff" stroke-width="2.5" />
+                <text x="261" y="203" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">BAL.</text>
+
+                <!-- Continuous U-flow green path -->
+                <path d="M 300 104 Q 258 112 260 170" fill="none" stroke="#18794e" stroke-width="4" marker-end="url(#gArr)" />
+                <path d="M 260 225 L 260 278" fill="none" stroke="#18794e" stroke-width="4" marker-end="url(#gArr)" />
+                <path d="M 244 226 L 204 268" fill="none" stroke="#18794e" stroke-width="3.5" marker-end="url(#gArr)" />
+
+                <!-- Caixa Auxiliar direct exit from Salão Superior -->
+                <path d="M 505 320 L 505 462" fill="none" stroke="#18794e" stroke-width="4" marker-end="url(#gArr)" />
+
+                <!-- Callout tags -->
+                <rect x="52" y="168" width="182" height="44" rx="8" fill="#18794e" />
+                <text x="143" y="187" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">1. Nova Balança (+2,5–3m)</text>
+                <text x="143" y="203" text-anchor="middle" font-size="11" fill="#d1fae5">Libera Copa + cabe 2 no pico</text>
+
+                <rect x="394" y="156" width="160" height="30" rx="8" fill="#18794e" />
+                <text x="474" y="175" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">2. Cubas Espelhadas</text>
+
+                <rect x="382" y="392" width="182" height="30" rx="8" fill="#18794e" />
+                <text x="473" y="411" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">3. Caixa Auxiliar (&gt;4 fila)</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right Column: Gains + Next Steps -->
+          <div style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div class="card-dark" style="padding:20px 22px; border-color:#2d5a43; background:linear-gradient(160deg,#1d2b24 0%,#1c1c1c 100%);">
+              <div style="font-size:13px; font-weight:800; letter-spacing:0.14em; color:#6ee7b7; text-transform:uppercase;">Ganho prático das mudanças</div>
+              <ul style="list-style:none; margin-top:10px; display:flex; flex-direction:column; gap:9px; font-size:15.5px; color:#e5e5e5; line-height:1.38;">
+                <li><strong style="color:#6ee7b7;">• Fluxo em U sem cruzamento:</strong> separa fila da Churrasqueira, pesagem e garçons da Copa de Bebidas.</li>
+                <li><strong style="color:#6ee7b7;">• Cubas espelhadas:</strong> dobra a vazão em Saladas e Quentes antes da carne.</li>
+                <li><strong style="color:#6ee7b7;">• Alternativa física:</strong> se a escada superior tiver folga (≥ 1,5 m), comporta balança extra só para o Salão Superior.</li>
+                <li><strong style="color:#6ee7b7;">• Saída mais rápida:</strong> Caixa Auxiliar atende o Salão Superior sem cruzar a loja.</li>
+              </ul>
+            </div>
+
+            <div class="card-dark" style="padding:20px 22px;">
+              <div style="font-size:13px; font-weight:800; letter-spacing:0.14em; color:var(--coral); text-transform:uppercase;">Próximos Passos e Melhorias Futuras</div>
+              <ul style="list-style:none; margin-top:10px; display:flex; flex-direction:column; gap:8px; font-size:15px; color:#d4d1ca; line-height:1.38;">
+                <li><strong style="color:#ffffff;">Semanas 1 e 2:</strong> câmera fixa na balança, leitura da comanda e calibração de CMV com o gerente.</li>
+                <li><strong style="color:#ffffff;">Semanas 3 e 4:</strong> tablet no Salão Superior, ajustes físicos no buffet e piloto completo no almoço.</li>
+                <li><strong style="color:#ffffff;">Melhoria futura:</strong> aviso automático do Caixa Auxiliar e contagem de filas via visão computacional nas câmeras da casa.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Team Strip -->
+        <div class="slide-foot" style="padding-top:14px;">
+          <span><strong style="color:#ffffff;">Grupo O Cubo e Os Mágicos</strong> · Allan Reis (RA 1539160) · Gabriel Noriler (RA 1642714) · Mayara Franciele (RA 1873454) · Hackathon FMU Tech 2026.2</span>
+          <span>5 / 5</span>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

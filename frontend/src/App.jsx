@@ -12,6 +12,7 @@ export function App() {
   const [visaoStatus, setVisaoStatus] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [resetando, setResetando] = useState(false);
+  const [busca, setBusca] = useState('');
 
   useEffect(() => {
     let ativo = true;
@@ -48,12 +49,14 @@ export function App() {
       onResetDemo={handleResetDemo}
       onRefresh={handleRefresh}
       resetando={resetando}
+      busca={busca}
+      onBuscar={setBusca}
     >
-      {paginaAtiva === 'dashboard' && <Dashboard refreshKey={refreshKey} onNavegar={setPaginaAtiva} />}
-      {paginaAtiva === 'balanca' && <BalancaScanner refreshKey={refreshKey} />}
+      {paginaAtiva === 'dashboard' && <Dashboard refreshKey={refreshKey} onNavegar={setPaginaAtiva} busca={busca} />}
+      {paginaAtiva === 'balanca' && <BalancaScanner refreshKey={refreshKey} busca={busca} />}
       {paginaAtiva === 'filas' && <MonitorFilas refreshKey={refreshKey} />}
-      {paginaAtiva === 'salao' && <RadarSalao refreshKey={refreshKey} />}
-      {paginaAtiva === 'desperdicio' && <DesperdicioQualidade refreshKey={refreshKey} />}
+      {paginaAtiva === 'salao' && <RadarSalao refreshKey={refreshKey} busca={busca} />}
+      {paginaAtiva === 'desperdicio' && <DesperdicioQualidade refreshKey={refreshKey} busca={busca} />}
     </Layout>
   );
 }

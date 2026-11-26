@@ -29,7 +29,7 @@ export const api = Router();
 
 /* ---------------- sistema ---------------- */
 api.get('/health', (_req, res) => {
-  res.json({ ok: true, servico: "Bovinu'S Vision AI", banco: getDriver(), visao: statusVisao(), hora: new Date().toISOString() });
+  res.json({ ok: true, servico: "Bovinu'S Smart 360", banco: getDriver(), visao: statusVisao(), hora: new Date().toISOString() });
 });
 
 api.get('/config', (_req, res) => {

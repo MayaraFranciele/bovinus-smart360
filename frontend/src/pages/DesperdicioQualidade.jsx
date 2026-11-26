@@ -16,13 +16,12 @@ import {
   Thermometer,
   AlertTriangle,
   Flame,
-  Send,
   CheckCircle2,
   MessageSquareHeart,
 } from 'lucide-react';
 import { api } from '../services/api.js';
 import { KpiCard } from '../components/KpiCard.jsx';
-import { fmtBRL, fmtPct, fmtGramas, fmtNum, CATEGORIA_META } from '../utils/format.js';
+import { fmtBRL, fmtPct, fmtGramas, fmtNum, CATEGORIA_META, matchBusca } from '../utils/format.js';
 
 const ITENS_SOBRA_RAPIDA = [
   { item: 'Arroz Branco', categoria: 'arroz' },
@@ -39,19 +38,19 @@ function SobraTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-900/95 px-3 py-2 text-xs shadow-xl">
-      <p className="font-bold text-amber-300">{d.item}</p>
-      <p className="mt-1 text-slate-200">
-        Desperdício: <strong className="text-white">{fmtGramas(d.gramas)}</strong> ({fmtPct(d.participacao)})
+    <div className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3 py-2 text-xs shadow-sm">
+      <p className="font-bold text-amber-700">{d.item}</p>
+      <p className="mt-1 text-[#2d2b27]">
+        Desperdício: <strong className="text-[#1c1b18]">{fmtGramas(d.gramas)}</strong> ({fmtPct(d.participacao)})
       </p>
-      <p className="text-slate-400">
+      <p className="text-[#787671]">
         {d.ocorrencias} pratos · Custo CMV: {fmtBRL(d.custo)}
       </p>
     </div>
   );
 }
 
-export function DesperdicioQualidade({ refreshKey }) {
+export function DesperdicioQualidade({ refreshKey, busca = '' }) {
   const [desperdicio, setDesperdicio] = useState(null);
   const [cubasData, setCubasData] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -69,13 +68,6 @@ export function DesperdicioQualidade({ refreshKey }) {
 
   // Filtro de cubas
   const [estacaoCubas, setEstacaoCubas] = useState('Todas');
-
-  // Feedback da comanda
-  const [comandaFb, setComandaFb] = useState('1411');
-  const [notaFb, setNotaFb] = useState(5);
-  const [tagsFb, setTagsFb] = useState(['Picanha no ponto']);
-  const [comentarioFb, setComentarioFb] = useState('');
-  const [enviandoFb, setEnviandoFb] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -119,7 +111,7 @@ export function DesperdicioQualidade({ refreshKey }) {
           const blob = await r.blob();
           form.append('imagem', blob, 'sobra-prato.jpg');
         } else {
-          throw new Error('Escolha uma foto de sobra ou ative a foto de exemplo.');
+          throw new Error('Selecione uma imagem do prato ou utilize a captura da estação.');
         }
         res = await api.registrarSobra(form);
       } else {
@@ -149,41 +141,24 @@ export function DesperdicioQualidade({ refreshKey }) {
     }
   };
 
-  const toggleTagFb = (tag) => {
-    setTagsFb((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag].slice(0, 4)));
-  };
-
-  const enviarFeedbackForm = async (e) => {
-    e.preventDefault();
-    setEnviandoFb(true);
-    try {
-      await api.enviarFeedback({
-        comanda: comandaFb || 'anônima',
-        nota: notaFb,
-        tags: tagsFb,
-        comentario: comentarioFb.trim() || null,
-      });
-      setComentarioFb('');
-      const atualizado = await api.getFeedback();
-      setFeedback(atualizado);
-    } catch (err) {
-      setErro(err.message);
-    } finally {
-      setEnviandoFb(false);
-    }
-  };
-
   if (!desperdicio && !erro) {
-    return <div className="h-64 animate-pulse rounded-xl border border-slate-800 bg-[#1E293B]" />;
+    return <div className="h-64 animate-pulse rounded-xl border border-[#eceae4] bg-white" />;
   }
 
   const cubasFiltradas =
-    cubasData?.cubas.filter((c) => estacaoCubas === 'Todas' || c.estacao === estacaoCubas) || [];
+    cubasData?.cubas.filter(
+      (c) =>
+        (estacaoCubas === 'Todas' || c.estacao === estacaoCubas) &&
+        matchBusca(busca, c.nome, c.estacao, c.categoria, c.status),
+    ) || [];
+
+  const feedbacksFiltrados =
+    feedback?.recentes.filter((fb) => matchBusca(busca, fb.comanda, `#${fb.comanda}`, fb.comentario)) || [];
 
   return (
     <div className="space-y-6">
       {erro && (
-        <div className="rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-xs text-red-200">{erro}</div>
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{erro}</div>
       )}
 
       {/* KPIs */}
@@ -211,9 +186,9 @@ export function DesperdicioQualidade({ refreshKey }) {
             destaque={cubasData?.resumo?.paradas > 0 ? 'amber' : 'emerald'}
           />
           <KpiCard
-            titulo="Nota Comanda & NPS"
+            titulo="Avaliações Externas & NPS"
             valor={`${fmtNum(feedback.notaMedia, 2)} / 5`}
-            subtitulo={`NPS ${feedback.nps} · ${feedback.total} avaliações hoje`}
+            subtitulo={`NPS ${feedback.nps} · ${feedback.total} avaliações recentes`}
             icon={Star}
             destaque="emerald"
           />
@@ -225,21 +200,21 @@ export function DesperdicioQualidade({ refreshKey }) {
         {/* Scanner de Retorno */}
         <form
           onSubmit={enviarSobra}
-          className="space-y-4 rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-5"
+          className="space-y-4 rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-5"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-white">Scanner de Retorno (Sobra no Prato)</h2>
-              <p className="text-xs text-slate-400">Registre sobras ao devolver o prato para medir rejeição real</p>
+              <h2 className="text-base font-bold text-[#1c1b18]">Scanner de Retorno (Sobra no Prato)</h2>
+              <p className="text-xs text-[#787671]">Registre sobras ao devolver o prato para medir rejeição real</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-900/80 p-1 text-xs font-semibold">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#f7f6f2] p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setModoSobra('rapido')}
               className={`rounded-lg py-2 transition-colors ${
-                modoSobra === 'rapido' ? 'bg-[#991B1B] text-white' : 'text-slate-400 hover:text-white'
+                modoSobra === 'rapido' ? 'bg-[#c83e31] text-white' : 'text-[#787671] hover:text-[#1c1b18]'
               }`}
             >
               Registro Rápido
@@ -248,7 +223,7 @@ export function DesperdicioQualidade({ refreshKey }) {
               type="button"
               onClick={() => setModoSobra('foto')}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 transition-colors ${
-                modoSobra === 'foto' ? 'bg-[#991B1B] text-white' : 'text-slate-400 hover:text-white'
+                modoSobra === 'foto' ? 'bg-[#c83e31] text-white' : 'text-[#787671] hover:text-[#1c1b18]'
               }`}
             >
               <Camera className="h-3.5 w-3.5" /> Visão Computacional
@@ -257,30 +232,30 @@ export function DesperdicioQualidade({ refreshKey }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300">Comanda</label>
+              <label className="block text-xs font-semibold text-[#4a4843]">Comanda</label>
               <input
                 type="text"
                 value={comandaSobra}
                 onChange={(e) => setComandaSobra(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-bold text-white"
+                className="mt-1 w-full rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3 py-1.5 text-sm font-bold text-[#1c1b18]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300">Peso da Sobra (g)</label>
+              <label className="block text-xs font-semibold text-[#4a4843]">Peso da Sobra (g)</label>
               <input
                 type="number"
                 min={5}
                 max={1500}
                 value={pesoSobraG}
                 onChange={(e) => setPesoSobraG(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-bold text-white tabular-nums"
+                className="mt-1 w-full rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3 py-1.5 text-sm font-bold text-[#1c1b18] tabular-nums"
               />
             </div>
           </div>
 
           {modoSobra === 'rapido' ? (
             <div>
-              <p className="mb-2 text-xs font-semibold text-slate-300">O que voltou no prato? (selecione até 4)</p>
+              <p className="mb-2 text-xs font-semibold text-[#4a4843]">O que voltou no prato? (selecione até 4)</p>
               <div className="flex flex-wrap gap-1.5">
                 {ITENS_SOBRA_RAPIDA.map((it) => {
                   const ativo = itensSel.includes(it.item);
@@ -291,8 +266,8 @@ export function DesperdicioQualidade({ refreshKey }) {
                       onClick={() => toggleItemSobra(it.item)}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                         ativo
-                          ? 'border-amber-500 bg-amber-500/20 text-amber-200'
-                          : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-500'
+                          ? 'border-amber-500 bg-amber-100 text-amber-700'
+                          : 'border-[#eceae4] bg-[#f7f6f2] text-[#4a4843] hover:border-[#c9c6bd]'
                       }`}
                     >
                       {it.item}
@@ -302,18 +277,18 @@ export function DesperdicioQualidade({ refreshKey }) {
               </div>
             </div>
           ) : (
-            <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-900/50 p-3">
+            <div className="space-y-3 rounded-xl border border-[#eceae4] bg-[#f7f6f2] p-3">
               <div className="flex items-center gap-3">
                 <img
                   src={fotoSobra ? URL.createObjectURL(fotoSobra) : '/samples/sobra-prato.jpg'}
                   alt="Sobra no prato"
-                  className="h-20 w-20 rounded-lg border border-slate-700 object-cover"
+                  className="h-20 w-20 rounded-lg border border-[#eceae4] object-cover"
                 />
                 <div className="flex-1 text-xs">
-                  <p className="font-semibold text-white">
-                    {fotoSobra ? fotoSobra.name : 'Foto de exemplo carregada (sobra-prato.jpg)'}
+                  <p className="font-semibold text-[#1c1b18]">
+                    {fotoSobra ? fotoSobra.name : 'Captura da estação de retorno carregada'}
                   </p>
-                  <label className="mt-2 inline-block cursor-pointer rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700">
+                  <label className="mt-2 inline-block cursor-pointer rounded-lg border border-[#dedbd3] bg-[#f3f2ee] px-2.5 py-1 text-[11px] font-semibold text-[#2d2b27] hover:bg-[#ebe9e3]">
                     Trocar Foto
                     <input
                       type="file"
@@ -334,8 +309,8 @@ export function DesperdicioQualidade({ refreshKey }) {
           )}
 
           {sucessoSobra && (
-            <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
               <span>{sucessoSobra}</span>
             </div>
           )}
@@ -343,7 +318,7 @@ export function DesperdicioQualidade({ refreshKey }) {
           <button
             type="submit"
             disabled={enviandoSobra}
-            className="w-full rounded-xl bg-[#991B1B] px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 transition-colors"
+            className="w-full rounded-xl bg-[#c83e31] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#a8342a] disabled:opacity-50 transition-colors"
           >
             {enviandoSobra ? 'Analisando e Salvando...' : 'Registrar Sobra no Termômetro'}
           </button>
@@ -351,16 +326,16 @@ export function DesperdicioQualidade({ refreshKey }) {
 
         {/* Ranking de Desperdício */}
         {desperdicio && (
-          <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-7">
-            <h2 className="text-base font-bold text-white">Ranking de Alimentos Mais Rejeitados / Desperdiçados</h2>
-            <p className="text-xs text-slate-400">Peso acumulado descartado hoje ({desperdicio.pratosComSobra} pratos com sobra)</p>
+          <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-7">
+            <h2 className="text-base font-bold text-[#1c1b18]">Ranking de Alimentos Mais Rejeitados / Desperdiçados</h2>
+            <p className="text-xs text-[#787671]">Peso acumulado descartado hoje ({desperdicio.pratosComSobra} pratos com sobra)</p>
 
             <div className="mt-4 h-72 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={desperdicio.ranking.slice(0, 10)} layout="vertical" margin={{ top: 0, right: 20, left: 10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
-                  <XAxis type="number" stroke="#94A3B8" fontSize={11} unit="g" />
-                  <YAxis dataKey="item" type="category" stroke="#CBD5E1" fontSize={11} width={130} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eceae4" horizontal={false} />
+                  <XAxis type="number" stroke="#9c9a94" fontSize={11} unit="g" />
+                  <YAxis dataKey="item" type="category" stroke="#787671" fontSize={11} width={130} />
                   <Tooltip content={<SobraTooltip />} />
                   <Bar dataKey="gramas" radius={[0, 4, 4, 0]} barSize={16}>
                     {desperdicio.ranking.slice(0, 10).map((entry, idx) => (
@@ -376,11 +351,11 @@ export function DesperdicioQualidade({ refreshKey }) {
 
       {/* Giro das Cubas do Buffet */}
       {cubasData && (
-        <section className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg">
+        <section className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-white">Giro das Cubas do Buffet &amp; Qualidade</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold text-[#1c1b18]">Giro das Cubas do Buffet &amp; Qualidade</h2>
+              <p className="text-xs text-[#787671]">
                 Identifica cubas paradas (baixa saída) e desvios de temperatura antes do cliente reclamar
               </p>
             </div>
@@ -392,8 +367,8 @@ export function DesperdicioQualidade({ refreshKey }) {
                   onClick={() => setEstacaoCubas(est)}
                   className={`rounded-lg px-3 py-1 text-xs font-semibold ${
                     estacaoCubas === est
-                      ? 'bg-[#991B1B] text-white'
-                      : 'border border-slate-700 bg-slate-900/60 text-slate-300 hover:bg-slate-800'
+                      ? 'bg-[#c83e31] text-white'
+                      : 'border border-[#eceae4] bg-[#f7f6f2] text-[#4a4843] hover:bg-[#ebe9e3]'
                   }`}
                 >
                   {est}
@@ -411,53 +386,53 @@ export function DesperdicioQualidade({ refreshKey }) {
                   key={c.id}
                   className={`rounded-xl border p-3.5 text-xs ${
                     parada || c.tempAlerta
-                      ? 'border-red-500/60 bg-red-950/30'
+                      ? 'border-red-300 bg-red-50'
                       : alto
-                        ? 'border-emerald-500/50 bg-emerald-950/20'
-                        : 'border-slate-700/80 bg-slate-900/50'
+                        ? 'border-emerald-200 bg-emerald-50'
+                        : 'border-[#eceae4] bg-[#f7f6f2]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-bold text-white">{c.nome}</p>
-                      <p className="text-[11px] text-slate-400">{c.estacao}</p>
+                      <p className="font-bold text-[#1c1b18]">{c.nome}</p>
+                      <p className="text-[11px] text-[#787671]">{c.estacao}</p>
                     </div>
                     {parada ? (
-                      <span className="rounded-full border border-red-500/50 bg-red-500/20 px-2 py-0.5 text-[10px] font-bold text-red-200">
+                      <span className="rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
                         Baixa Saída
                       </span>
                     ) : alto ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                         <Flame className="h-3 w-3" /> Alto Giro
                       </span>
                     ) : (
-                      <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                      <span className="rounded-full border border-[#dedbd3] bg-[#f3f2ee] px-2 py-0.5 text-[10px] text-[#4a4843]">
                         Normal
                       </span>
                     )}
                   </div>
 
                   <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
-                    <div className="rounded bg-slate-900/80 p-1.5">
-                      <p className="text-[10px] text-slate-400">Giro</p>
-                      <p className="font-bold text-white tabular-nums">{c.giroKgH} kg/h</p>
+                    <div className="rounded bg-[#f7f6f2] p-1.5">
+                      <p className="text-[10px] text-[#787671]">Giro</p>
+                      <p className="font-bold text-[#1c1b18] tabular-nums">{c.giroKgH} kg/h</p>
                     </div>
-                    <div className="rounded bg-slate-900/80 p-1.5">
-                      <p className="text-[10px] text-slate-400">Sem saída</p>
-                      <p className={`font-bold tabular-nums ${c.minSemSaida > 20 ? 'text-red-300' : 'text-slate-200'}`}>
+                    <div className="rounded bg-[#f7f6f2] p-1.5">
+                      <p className="text-[10px] text-[#787671]">Sem saída</p>
+                      <p className={`font-bold tabular-nums ${c.minSemSaida > 20 ? 'text-red-700' : 'text-[#2d2b27]'}`}>
                         {Math.round(c.minSemSaida)} min
                       </p>
                     </div>
-                    <div className="rounded bg-slate-900/80 p-1.5">
-                      <p className="text-[10px] text-slate-400">Temp.</p>
-                      <p className={`font-bold tabular-nums ${c.tempAlerta ? 'text-red-300' : 'text-slate-200'}`}>
+                    <div className="rounded bg-[#f7f6f2] p-1.5">
+                      <p className="text-[10px] text-[#787671]">Temp.</p>
+                      <p className={`font-bold tabular-nums ${c.tempAlerta ? 'text-red-700' : 'text-[#2d2b27]'}`}>
                         {c.temperatura}°C
                       </p>
                     </div>
                   </div>
 
                   {c.alertas.length > 0 && (
-                    <p className="mt-2.5 text-[11px] leading-snug text-amber-200">{c.alertas[0]}</p>
+                    <p className="mt-2.5 text-[11px] leading-snug text-amber-700">{c.alertas[0]}</p>
                   )}
                 </div>
               );
@@ -466,131 +441,66 @@ export function DesperdicioQualidade({ refreshKey }) {
         </section>
       )}
 
-      {/* Feedback Rápido na Comanda */}
+      {/* Voz do Cliente — Leitura de Avaliações Externas */}
       {feedback && (
-        <section className="grid gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-7">
-            <div className="flex items-center gap-2">
-              <MessageSquareHeart className="h-4 w-4 text-amber-400" />
-              <h2 className="text-base font-bold text-white">Voz do Cliente — Feedback Rápido na Comanda</h2>
+        <section className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <MessageSquareHeart className="h-4 w-4 text-amber-700" />
+                <h2 className="text-base font-bold text-[#1c1b18]">Voz do Cliente — Avaliações Externas</h2>
+              </div>
+              <p className="text-xs text-[#787671]">
+                Leitura consolidada de avaliações públicas (Google Maps, TripAdvisor e canais digitais)
+              </p>
             </div>
-            <p className="text-xs text-slate-400">Tags e comentários capturados no almoço de hoje</p>
-
-            {/* Tags */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {feedback.tags.map((t) => (
-                <span
-                  key={t.tag}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-                    t.tipo === 'positiva'
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : 'border-red-500/40 bg-red-500/10 text-red-300'
-                  }`}
-                >
-                  {t.tag}
-                  <span className="rounded-full bg-slate-900/70 px-1.5 py-0.2 text-[10px] text-white">{t.qtd}</span>
-                </span>
-              ))}
-            </div>
-
-            {/* Comentários recentes */}
-            <div className="mt-4 space-y-2">
-              {feedback.recentes.slice(0, 4).map((fb) => (
-                <div key={fb.id} className="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white">Comanda #{fb.comanda}</span>
-                    <span className="font-bold text-amber-400">{'★'.repeat(fb.nota)}{'☆'.repeat(5 - fb.nota)}</span>
-                  </div>
-                  <p className="mt-1 text-slate-200">&ldquo;{fb.comentario}&rdquo;</p>
-                </div>
-              ))}
-            </div>
+            <span className="rounded-full border border-[#dedbd3] bg-[#f7f6f2] px-3 py-1 text-[11px] font-semibold text-[#787671]">
+              Somente leitura · Canais externos
+            </span>
           </div>
 
-          {/* Simulador de QR da Comanda */}
-          <form
-            onSubmit={enviarFeedbackForm}
-            className="space-y-4 rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg lg:col-span-5"
-          >
-            <div>
-              <h2 className="text-base font-bold text-white">Simular Avaliação via Comanda</h2>
-              <p className="text-xs text-slate-400">Cliente escaneia a comanda ao sair ou na mesa (10 segundos)</p>
-            </div>
+          {/* Tags */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {feedback.tags.map((t) => (
+              <span
+                key={t.tag}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                  t.tipo === 'positiva'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-red-200 bg-red-50 text-red-700'
+                }`}
+              >
+                {t.tag}
+                <span className="rounded-full bg-[#f7f6f2] px-1.5 py-0.2 text-[10px] text-[#1c1b18]">{t.qtd}</span>
+              </span>
+            ))}
+          </div>
 
-            <div className="flex items-center justify-between gap-3">
-              <div className="w-28">
-                <label className="block text-xs font-semibold text-slate-300">Comanda</label>
-                <input
-                  type="text"
-                  value={comandaFb}
-                  onChange={(e) => setComandaFb(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-bold text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-300">Nota</label>
-                <div className="mt-1 flex gap-1">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setNotaFb(n)}
-                      className={`rounded-lg px-2 py-1 text-base transition-colors ${
-                        n <= notaFb ? 'text-amber-400' : 'text-slate-600 hover:text-slate-400'
-                      }`}
-                    >
-                      ★
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-1.5 text-xs font-semibold text-slate-300">Destaques</p>
-              <div className="flex flex-wrap gap-1.5">
-                {[...(feedback.tagsDisponiveis?.positivas || []), ...(feedback.tagsDisponiveis?.negativas || [])].map(
-                  (tag) => {
-                    const ativo = tagsFb.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => toggleTagFb(tag)}
-                        className={`rounded-lg border px-2 py-1 text-[11px] font-medium ${
-                          ativo
-                            ? 'border-amber-500 bg-amber-500/20 text-amber-200'
-                            : 'border-slate-700 bg-slate-900/60 text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  },
-                )}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300">Comentário (opcional)</label>
-              <input
-                type="text"
-                value={comentarioFb}
-                onChange={(e) => setComentarioFb(e.target.value)}
-                placeholder="Ex.: Picanha espetacular, fila rápida hoje!"
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={enviandoFb}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-600 disabled:opacity-50"
-            >
-              <Send className="h-3.5 w-3.5" />
-              {enviandoFb ? 'Enviando...' : 'Enviar Avaliação da Comanda'}
-            </button>
-          </form>
+          {/* Comentários recentes */}
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {feedbacksFiltrados.length === 0 ? (
+              <p className="col-span-full py-4 text-center text-xs text-[#787671]">
+                Nenhuma avaliação encontrada para &ldquo;{busca}&rdquo;.
+              </p>
+            ) : (
+              feedbacksFiltrados.slice(0, 6).map((fb, idx) => {
+                const canais = ['Google Maps', 'Google Reviews', 'TripAdvisor', 'Google Maps'];
+                const canal = canais[idx % canais.length];
+                return (
+                  <div key={fb.id} className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] p-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#1c1b18]">{canal}</span>
+                      <span className="font-bold text-amber-700">
+                        {'★'.repeat(fb.nota)}
+                        {'☆'.repeat(5 - fb.nota)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[#2d2b27]">&ldquo;{fb.comentario}&rdquo;</p>
+                  </div>
+                );
+              })
+            )}
+          </div>
         </section>
       )}
     </div>

@@ -20,6 +20,7 @@ import {
   fmtGramas,
   CATEGORIA_META,
   CLASSIFICACAO_META,
+  matchBusca,
 } from '../utils/format.js';
 
 const EXEMPLOS = [
@@ -49,7 +50,7 @@ const EXEMPLOS = [
   },
 ];
 
-export function BalancaScanner({ refreshKey }) {
+export function BalancaScanner({ refreshKey, busca = '' }) {
   const [modoEntrada, setModoEntrada] = useState('exemplo'); // exemplo | upload | webcam
   const [exemploSel, setExemploSel] = useState(EXEMPLOS[0]);
   const [arquivoUpload, setArquivoUpload] = useState(null);
@@ -117,7 +118,7 @@ export function BalancaScanner({ refreshKey }) {
         }
       }, 60);
     } catch {
-      setErroWebcam('Câmera indisponível ou permissão negada neste navegador. Use Upload ou os Pratos de Exemplo.');
+      setErroWebcam('Câmera indisponível ou sem permissão neste navegador. Utilize o envio de foto ou selecione uma captura.');
     }
   };
 
@@ -202,20 +203,20 @@ export function BalancaScanner({ refreshKey }) {
         {/* Painel Esquerdo: Entrada da Balança */}
         <form
           onSubmit={executarAnalise}
-          className="space-y-5 rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg xl:col-span-5"
+          className="space-y-5 rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] xl:col-span-5"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-white">Scanner da Balança</h2>
-              <p className="text-xs text-slate-400">Foto do prato + leitura da comanda e peso</p>
+              <h2 className="text-base font-bold text-[#1c1b18]">Scanner da Balança</h2>
+              <p className="text-xs text-[#787671]">Foto do prato + leitura da comanda e peso</p>
             </div>
-            <span className="rounded-lg bg-red-900/40 px-2.5 py-1 text-xs font-bold text-amber-300 ring-1 ring-red-700/50">
+            <span className="rounded-lg bg-red-50 px-2.5 py-1 text-xs font-bold text-amber-700 ring-1 ring-red-200">
               R$ 119,90/kg
             </span>
           </div>
 
           {/* Tabs de Entrada */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-900/80 p-1 text-xs font-semibold">
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#f7f6f2] p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -224,10 +225,10 @@ export function BalancaScanner({ refreshKey }) {
                 setPreviewUrl(exemploSel.src);
               }}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-colors ${
-                modoEntrada === 'exemplo' ? 'bg-[#991B1B] text-white' : 'text-slate-400 hover:text-white'
+                modoEntrada === 'exemplo' ? 'bg-[#c83e31] text-white' : 'text-[#787671] hover:text-[#1c1b18]'
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" /> Exemplos
+              <Sparkles className="h-3.5 w-3.5" /> Capturas
             </button>
             <button
               type="button"
@@ -236,7 +237,7 @@ export function BalancaScanner({ refreshKey }) {
                 setModoEntrada('upload');
               }}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-colors ${
-                modoEntrada === 'upload' ? 'bg-[#991B1B] text-white' : 'text-slate-400 hover:text-white'
+                modoEntrada === 'upload' ? 'bg-[#c83e31] text-white' : 'text-[#787671] hover:text-[#1c1b18]'
               }`}
             >
               <Upload className="h-3.5 w-3.5" /> Upload Foto
@@ -245,7 +246,7 @@ export function BalancaScanner({ refreshKey }) {
               type="button"
               onClick={() => setModoEntrada('webcam')}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 transition-colors ${
-                modoEntrada === 'webcam' ? 'bg-[#991B1B] text-white' : 'text-slate-400 hover:text-white'
+                modoEntrada === 'webcam' ? 'bg-[#c83e31] text-white' : 'text-[#787671] hover:text-[#1c1b18]'
               }`}
             >
               <Video className="h-3.5 w-3.5" /> Webcam
@@ -264,16 +265,16 @@ export function BalancaScanner({ refreshKey }) {
                     onClick={() => selecionarExemplo(ex)}
                     className={`group overflow-hidden rounded-xl border text-left transition-all ${
                       ativo
-                        ? 'border-amber-500 bg-amber-500/10 ring-1 ring-amber-500/40'
-                        : 'border-slate-700 bg-slate-900/60 hover:border-slate-500'
+                        ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-200'
+                        : 'border-[#eceae4] bg-[#f7f6f2] hover:border-[#c9c6bd]'
                     }`}
                   >
-                    <div className="aspect-square w-full overflow-hidden bg-slate-950">
+                    <div className="aspect-square w-full overflow-hidden bg-[#f3f2ee]">
                       <img src={ex.src} alt={ex.titulo} className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
                     </div>
                     <div className="p-2">
-                      <p className="truncate text-xs font-bold text-white">{ex.titulo}</p>
-                      <p className="truncate text-[10px] text-slate-400">{ex.pesoG}g · #{ex.comanda}</p>
+                      <p className="truncate text-xs font-bold text-[#1c1b18]">{ex.titulo}</p>
+                      <p className="truncate text-[10px] text-[#787671]">{ex.pesoG}g · #{ex.comanda}</p>
                     </div>
                   </button>
                 );
@@ -282,18 +283,18 @@ export function BalancaScanner({ refreshKey }) {
           )}
 
           {modoEntrada === 'upload' && (
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-600 bg-slate-900/50 px-4 py-8 text-center hover:border-amber-500/60 transition-colors">
-              <Upload className="h-8 w-8 text-amber-400" />
-              <p className="mt-2 text-sm font-semibold text-white">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#dedbd3] bg-[#f7f6f2] px-4 py-8 text-center hover:border-amber-300 transition-colors">
+              <Upload className="h-8 w-8 text-amber-700" />
+              <p className="mt-2 text-sm font-semibold text-[#1c1b18]">
                 {arquivoUpload ? arquivoUpload.name : 'Clique para enviar foto do prato'}
               </p>
-              <p className="mt-1 text-xs text-slate-400">JPEG ou PNG até 10 MB (visão superior recomendada)</p>
+              <p className="mt-1 text-xs text-[#787671]">JPEG ou PNG até 10 MB (visão superior recomendada)</p>
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} className="hidden" />
             </label>
           )}
 
           {modoEntrada === 'webcam' && (
-            <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-900/60 p-3">
+            <div className="space-y-3 rounded-xl border border-[#eceae4] bg-[#f7f6f2] p-3">
               {webcamAtiva ? (
                 <>
                   <div className="overflow-hidden rounded-lg bg-black aspect-video">
@@ -310,7 +311,7 @@ export function BalancaScanner({ refreshKey }) {
                     <button
                       type="button"
                       onClick={pararWebcam}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#eceae4] px-3 py-2 text-xs text-[#4a4843] hover:bg-[#ebe9e3]"
                     >
                       <VideoOff className="h-4 w-4" /> Desligar
                     </button>
@@ -321,11 +322,11 @@ export function BalancaScanner({ refreshKey }) {
                   <button
                     type="button"
                     onClick={iniciarWebcam}
-                    className="inline-flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white ring-1 ring-slate-600 hover:bg-slate-700"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#f3f2ee] px-4 py-2.5 text-xs font-semibold text-[#1c1b18] ring-1 ring-[#dedbd3] hover:bg-[#ebe9e3]"
                   >
-                    <Video className="h-4 w-4 text-amber-400" /> Ativar Câmera da Balança
+                    <Video className="h-4 w-4 text-amber-700" /> Ativar Câmera da Balança
                   </button>
-                  {erroWebcam && <p className="mt-2 text-xs text-red-300">{erroWebcam}</p>}
+                  {erroWebcam && <p className="mt-2 text-xs text-red-700">{erroWebcam}</p>}
                 </div>
               )}
             </div>
@@ -334,13 +335,13 @@ export function BalancaScanner({ refreshKey }) {
           {/* Dados da Comanda & Peso */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-300">Comanda (Código de Barras)</label>
+              <label className="block text-xs font-semibold text-[#4a4843]">Comanda (Código de Barras)</label>
               <input
                 type="text"
                 value={comanda}
                 onChange={(e) => setComanda(e.target.value)}
                 placeholder="Ex: 1579"
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-amber-500 focus:outline-hidden"
+                className="mt-1.5 w-full rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3 py-2 text-sm font-bold text-[#1c1b18] focus:border-amber-500 focus:outline-hidden"
               />
               <div className="mt-1.5 flex gap-1.5">
                 {['1579', '1411', '1531'].map((cod) => (
@@ -348,7 +349,7 @@ export function BalancaScanner({ refreshKey }) {
                     key={cod}
                     type="button"
                     onClick={() => setComanda(cod)}
-                    className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-700"
+                    className="rounded bg-[#f3f2ee] px-2 py-0.5 text-[11px] text-[#4a4843] hover:bg-[#ebe9e3]"
                   >
                     #{cod}
                   </button>
@@ -357,14 +358,14 @@ export function BalancaScanner({ refreshKey }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300">Peso na Balança (gramas)</label>
+              <label className="block text-xs font-semibold text-[#4a4843]">Peso na Balança (gramas)</label>
               <input
                 type="number"
                 min={30}
                 max={3000}
                 value={pesoG}
                 onChange={(e) => setPesoG(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-amber-500 focus:outline-hidden tabular-nums"
+                className="mt-1.5 w-full rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-3 py-2 text-sm font-bold text-[#1c1b18] focus:border-amber-500 focus:outline-hidden tabular-nums"
               />
               <div className="mt-1.5 flex items-center justify-between gap-2">
                 <input
@@ -379,7 +380,7 @@ export function BalancaScanner({ refreshKey }) {
                 <button
                   type="button"
                   onClick={() => setPesoG(482)}
-                  className="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-[11px] text-amber-300 hover:bg-slate-700"
+                  className="shrink-0 rounded bg-[#f3f2ee] px-2 py-0.5 text-[11px] text-amber-700 hover:bg-[#ebe9e3]"
                 >
                   482g
                 </button>
@@ -394,8 +395,8 @@ export function BalancaScanner({ refreshKey }) {
               onClick={() => setModalidade('kg')}
               className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                 modalidade === 'kg'
-                  ? 'border-amber-500 bg-amber-500/15 text-amber-300'
-                  : 'border-slate-700 bg-slate-900/50 text-slate-400'
+                  ? 'border-amber-500 bg-amber-50 text-amber-700'
+                  : 'border-[#eceae4] bg-[#f7f6f2] text-[#787671]'
               }`}
             >
               Por Peso · R$ 119,90/kg
@@ -405,8 +406,8 @@ export function BalancaScanner({ refreshKey }) {
               onClick={() => setModalidade('buffet')}
               className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
                 modalidade === 'buffet'
-                  ? 'border-amber-500 bg-amber-500/15 text-amber-300'
-                  : 'border-slate-700 bg-slate-900/50 text-slate-400'
+                  ? 'border-amber-500 bg-amber-50 text-amber-700'
+                  : 'border-[#eceae4] bg-[#f7f6f2] text-[#787671]'
               }`}
             >
               Buffet Livre · R$ 113,00
@@ -414,13 +415,13 @@ export function BalancaScanner({ refreshKey }) {
           </div>
 
           {erro && (
-            <div className="rounded-lg border border-red-500/40 bg-red-950/50 px-3 py-2 text-xs text-red-200">{erro}</div>
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{erro}</div>
           )}
 
           <button
             type="submit"
             disabled={analisando}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#991B1B] to-[#B91C1C] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-red-950/50 hover:from-red-700 hover:to-red-600 disabled:opacity-60 transition-all"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c83e31] to-[#B91C1C] px-4 py-3 text-sm font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] shadow-black/5 hover:from-red-700 hover:to-red-600 disabled:opacity-60 transition-all"
           >
             <ScanLine className={`h-4 w-4 ${analisando ? 'animate-pulse' : ''}`} />
             {analisando ? 'Analisando Mix via Visão Computacional...' : 'Escanear Prato e Calcular Margem'}
@@ -428,11 +429,11 @@ export function BalancaScanner({ refreshKey }) {
         </form>
 
         {/* Painel Direito: Resultado Visual + Financeiro */}
-        <div className="space-y-5 rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg xl:col-span-7">
+        <div className="space-y-5 rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-white">Telemetria Visual &amp; Margem Real</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold text-[#1c1b18]">Telemetria Visual &amp; Margem Real</h2>
+              <p className="text-xs text-[#787671]">
                 {resultado
                   ? `Comanda #${comanda} · ${fmtGramas(resultado.prato.pesoG)} · Processado em ${resultado.analise.tempoMs} ms`
                   : 'Selecione um prato e clique em "Escanear Prato" para ver as detecções'}
@@ -441,15 +442,15 @@ export function BalancaScanner({ refreshKey }) {
 
             <div className="flex items-center gap-2">
               {resultado && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-600 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#dedbd3] bg-[#f7f6f2] px-2.5 py-1 text-[11px] font-semibold text-amber-700">
                   <Cpu className="h-3 w-3" />
-                  {resultado.analise.engine === 'gemini' ? 'Gemini Vision' : 'CV Local HSV'}
+                  {resultado.analise.engine === 'gemini' ? 'Visão IA · Nuvem' : 'Visão IA · Local'}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => setMostrarBoxes((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#eceae4] bg-[#f7f6f2] px-2.5 py-1 text-xs text-[#4a4843] hover:text-[#1c1b18]"
               >
                 {mostrarBoxes ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                 {mostrarBoxes ? 'Ocultar caixas' : 'Mostrar caixas'}
@@ -460,11 +461,11 @@ export function BalancaScanner({ refreshKey }) {
           <div className="grid gap-5 md:grid-cols-12">
             {/* Imagem com Bounding Boxes */}
             <div className="md:col-span-6">
-              <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
+              <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#eceae4] bg-[#f3f2ee]">
                 {previewUrl ? (
                   <img src={previewUrl} alt="Prato na balança" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-500">Nenhuma foto selecionada</div>
+                  <div className="flex h-full items-center justify-center text-xs text-[#9c9a94]">Nenhuma foto selecionada</div>
                 )}
 
                 {mostrarBoxes &&
@@ -503,9 +504,9 @@ export function BalancaScanner({ refreshKey }) {
                   <div className={`rounded-xl border p-3.5 ${classMeta.bannerClass}`}>
                     <div className="flex items-center gap-2">
                       {resultado.prato.classificacao === 'alerta' ? (
-                        <AlertTriangle className="h-5 w-5 shrink-0 text-red-400" />
+                        <AlertTriangle className="h-5 w-5 shrink-0 text-red-700" />
                       ) : (
-                        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
                       )}
                       <span className="text-sm font-extrabold">{resultado.prato.classificacaoNome}</span>
                     </div>
@@ -514,42 +515,42 @@ export function BalancaScanner({ refreshKey }) {
 
                   {/* 3 Cards Financeiros */}
                   <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-lg border border-slate-700 bg-slate-900/60 p-2.5">
-                      <p className="text-[10px] uppercase text-slate-400">Valor Cobrado</p>
-                      <p className="mt-1 text-base font-extrabold text-white tabular-nums">
+                    <div className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] p-2.5">
+                      <p className="text-[10px] uppercase text-[#787671]">Valor Cobrado</p>
+                      <p className="mt-1 text-base font-extrabold text-[#1c1b18] tabular-nums">
                         {fmtBRL(resultado.prato.valorCobrado)}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-700 bg-slate-900/60 p-2.5">
-                      <p className="text-[10px] uppercase text-slate-400">CMV Estimado</p>
-                      <p className="mt-1 text-base font-extrabold text-slate-200 tabular-nums">
+                    <div className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] p-2.5">
+                      <p className="text-[10px] uppercase text-[#787671]">CMV Estimado</p>
+                      <p className="mt-1 text-base font-extrabold text-[#2d2b27] tabular-nums">
                         {fmtBRL(resultado.prato.cmv)}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-700 bg-slate-900/60 p-2.5">
-                      <p className="text-[10px] uppercase text-slate-400">Margem Real</p>
-                      <p className="mt-1 text-base font-extrabold text-amber-300 tabular-nums">
+                    <div className="rounded-lg border border-[#eceae4] bg-[#f7f6f2] p-2.5">
+                      <p className="text-[10px] uppercase text-[#787671]">Margem Real</p>
+                      <p className="mt-1 text-base font-extrabold text-amber-700 tabular-nums">
                         {fmtPct(resultado.prato.margemPct)}
                       </p>
                     </div>
                   </div>
 
                   {/* Composição */}
-                  <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-900/50 p-3.5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <div className="space-y-2 rounded-xl border border-[#eceae4] bg-[#f7f6f2] p-3.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#787671]">
                       Composição Detectada (% em Peso)
                     </p>
                     {resultado.prato.composicao.map((item) => {
-                      const cor = CATEGORIA_META[item.categoria]?.cor || '#94A3B8';
+                      const cor = CATEGORIA_META[item.categoria]?.cor || '#9c9a94';
                       return (
                         <div key={item.categoria} className="space-y-1 text-xs">
                           <div className="flex justify-between">
-                            <span className="font-medium text-slate-200">{item.nome}</span>
-                            <span className="text-slate-300 tabular-nums">
+                            <span className="font-medium text-[#2d2b27]">{item.nome}</span>
+                            <span className="text-[#4a4843] tabular-nums">
                               <strong>{fmtPct(item.percentual)}</strong> · {fmtGramas(item.gramas)} · CMV {fmtBRL(item.cmv)}
                             </span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f3f2ee]">
                             <div
                               className="h-full rounded-full transition-all"
                               style={{ width: `${Math.min(100, item.percentual)}%`, backgroundColor: cor }}
@@ -561,11 +562,11 @@ export function BalancaScanner({ refreshKey }) {
                   </div>
                 </>
               ) : (
-                <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-6 text-center">
-                  <Scale className="h-10 w-10 text-amber-400/80" />
-                  <p className="mt-3 text-sm font-semibold text-white">Pronto para analisar na balança</p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Escolha um dos 3 pratos de exemplo ao lado, envie uma foto ou use a webcam. O sistema detecta os itens, calcula o CMV real e salva no SQLite.
+                <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#eceae4] bg-[#f7f6f2] p-6 text-center">
+                  <Scale className="h-10 w-10 text-amber-700/80" />
+                  <p className="mt-3 text-sm font-semibold text-[#1c1b18]">Pronto para analisar na balança</p>
+                  <p className="mt-1 text-xs text-[#787671]">
+                    Selecione uma captura ao lado, envie uma foto ou ative a câmera da balança para identificar os itens e calcular a margem em tempo real.
                   </p>
                 </div>
               )}
@@ -574,12 +575,12 @@ export function BalancaScanner({ refreshKey }) {
         </div>
       </div>
 
-      {/* Histórico salvo no SQLite */}
-      <div className="rounded-xl border border-slate-700/80 bg-[#1E293B] p-5 shadow-lg">
-        <h3 className="text-sm font-bold text-white">Histórico Recente da Balança (SQLite)</h3>
+      {/* Histórico recente */}
+      <div className="rounded-xl border border-[#eceae4] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <h3 className="text-sm font-bold text-[#1c1b18]">Histórico Recente da Balança</h3>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-700 text-[11px] uppercase text-slate-400">
+            <thead className="border-b border-[#eceae4] text-[11px] uppercase text-[#787671]">
               <tr>
                 <th className="py-2 pr-3">Hora</th>
                 <th className="py-2 pr-3">Comanda</th>
@@ -588,33 +589,57 @@ export function BalancaScanner({ refreshKey }) {
                 <th className="py-2 pr-3">CMV</th>
                 <th className="py-2 pr-3">Margem</th>
                 <th className="py-2 pr-3">% Churrasco</th>
-                <th className="py-2 pr-3">Motor</th>
+                <th className="py-2 pr-3">Leitura</th>
                 <th className="py-2">Classificação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
-              {historico.map((p) => {
-                const meta = CLASSIFICACAO_META[p.classificacao] || CLASSIFICACAO_META.equilibrada;
-                return (
-                  <tr key={p.id} className="hover:bg-slate-800/40">
-                    <td className="py-2 pr-3 text-slate-400 tabular-nums">{p.hora}</td>
-                    <td className="py-2 pr-3 font-bold text-white tabular-nums">#{p.comanda}</td>
-                    <td className="py-2 pr-3 tabular-nums">{fmtGramas(p.pesoG)}</td>
-                    <td className="py-2 pr-3 font-semibold text-white tabular-nums">{fmtBRL(p.valorCobrado)}</td>
-                    <td className="py-2 pr-3 text-slate-300 tabular-nums">{fmtBRL(p.cmv)}</td>
-                    <td className="py-2 pr-3 font-bold text-amber-300 tabular-nums">{fmtPct(p.margemPct)}</td>
-                    <td className="py-2 pr-3 tabular-nums">{fmtPct(p.churrascoPct)}</td>
-                    <td className="py-2 pr-3">
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">{p.engine}</span>
-                    </td>
-                    <td className="py-2">
-                      <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}>
-                        {meta.nome}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
+            <tbody className="divide-y divide-[#eceae4]">
+              {(() => {
+                const historicoFiltrado = historico.filter((p) => {
+                  const meta = CLASSIFICACAO_META[p.classificacao] || CLASSIFICACAO_META.equilibrada;
+                  const itensMix = p.mix ? Object.keys(p.mix).map((k) => CATEGORIA_META[k]?.nome || k) : [];
+                  return matchBusca(busca, p.comanda, `#${p.comanda}`, p.hora, meta.nome, itensMix);
+                });
+                if (historicoFiltrado.length === 0) {
+                  return (
+                    <tr>
+                      <td colSpan={9} className="py-6 text-center text-xs text-[#787671]">
+                        Nenhuma pesagem encontrada para &ldquo;{busca}&rdquo;.
+                      </td>
+                    </tr>
+                  );
+                }
+                return historicoFiltrado.map((p) => {
+                  const meta = CLASSIFICACAO_META[p.classificacao] || CLASSIFICACAO_META.equilibrada;
+                  const leituraLabel =
+                    p.engine === 'gemini'
+                      ? 'Nuvem'
+                      : p.engine === 'local-cv'
+                        ? 'Óptica Local'
+                        : p.engine === 'seed'
+                          ? 'Automática'
+                          : 'Estimada';
+                  return (
+                    <tr key={p.id} className="hover:bg-[#ebe9e3]">
+                      <td className="py-2 pr-3 text-[#787671] tabular-nums">{p.hora}</td>
+                      <td className="py-2 pr-3 font-bold text-[#1c1b18] tabular-nums">#{p.comanda}</td>
+                      <td className="py-2 pr-3 tabular-nums">{fmtGramas(p.pesoG)}</td>
+                      <td className="py-2 pr-3 font-semibold text-[#1c1b18] tabular-nums">{fmtBRL(p.valorCobrado)}</td>
+                      <td className="py-2 pr-3 text-[#4a4843] tabular-nums">{fmtBRL(p.cmv)}</td>
+                      <td className="py-2 pr-3 font-bold text-amber-700 tabular-nums">{fmtPct(p.margemPct)}</td>
+                      <td className="py-2 pr-3 tabular-nums">{fmtPct(p.churrascoPct)}</td>
+                      <td className="py-2 pr-3">
+                        <span className="rounded bg-[#f3f2ee] px-2 py-0.5 text-[10px] text-[#4a4843]">{leituraLabel}</span>
+                      </td>
+                      <td className="py-2">
+                        <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}>
+                          {meta.nome}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                });
+              })()}
             </tbody>
           </table>
         </div>

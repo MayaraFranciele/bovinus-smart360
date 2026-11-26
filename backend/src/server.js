@@ -50,7 +50,7 @@ const isMain = Boolean(process.argv[1]) && norm(process.argv[1]) === norm(fileUR
 if (isMain) {
   const app = createApp();
   app.listen(config.port, () => {
-    console.log('\n  🥩  Bovinu\'S Vision AI — API pronta');
+    console.log('\n  🥩  Bovinu\'S Smart 360 — API pronta');
     console.log(`  ➜  http://localhost:${config.port}/api/health`);
     console.log(`  ➜  Banco SQLite: ${getDriver()} (${path.relative(PROJECT_ROOT, config.dbPath)})`);
     console.log(`  ➜  Visão Computacional: ${geminiEnabled() ? `Gemini Vision (${config.gemini.model}) + fallback local` : 'CV local (HSV) — defina GEMINI_API_KEY para ativar o Gemini'}\n`);

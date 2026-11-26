@@ -173,8 +173,8 @@ Tomando como base a operação real de almoço (**618 clientes/dia × 482 g × R
 
 ## 🎬 Vídeo Demo & Apresentação
 
-- **Vídeo Demo (1 min 34 s · 1080×1920, narrado e legendado):** [Assistir ao Vídeo Demo (MP4)](docs/video/bovinus-smart-360-pitch.mp4)
-- **Apresentação (5 slides · 16:9):** [Abrir PDF (5 Slides)](docs/apresentacao/Bovinus-Smart-360-Apresentacao.pdf) · [Versão HTML](docs/apresentacao/slides.html) — veja o roteiro completo e falas cronometradas em [docs/APRESENTACAO_5_SLIDES.md](docs/APRESENTACAO_5_SLIDES.md).
+- **Vídeo Demo (1 min 34 s · 1080×1920, narrado e legendado):** [Assistir ao Vídeo Demo (Google Drive)](https://drive.google.com/file/d/1HHc1W9tY1H_NUzvJDfyLdzf5qJaToJcS/view?usp=sharing)
+- **Apresentação (5 slides · 16:9):** [Abrir PDF (5 Slides)](docs/apresentacao/Bovinus-Smart-360-Apresentacao.pdf) · [Versão HTML](docs/apresentacao/slides.html)
 
 ---
 
